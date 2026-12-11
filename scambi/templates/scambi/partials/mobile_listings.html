@@ -1,0 +1,34 @@
+<section class="pg-phone-page pg-phone-listings d-md-none">
+    <h1 class="pg-phone-title">Tutti gli annunci</h1>
+    <form method="get" class="pg-phone-filter-form">
+        <div class="pg-phone-search">
+            <button type="submit" aria-label="Cerca"><i class="fas fa-search" aria-hidden="true"></i></button>
+            <input type="search" name="q" value="{{ query }}" placeholder="Cerca annunci…" aria-label="Cerca annunci">
+        </div>
+        <div class="pg-phone-list-toolbar">
+            <details class="pg-phone-filter-menu">
+                <summary>Filtri{% if categoria_filtro %} · 1{% endif %}</summary>
+                <div class="pg-phone-filter-popover">
+                    {% include 'scambi/partials/mobile_ad_category.html' %}
+                    <a href="{% url 'lista_annunci' %}">Azzera filtri</a>
+                </div>
+            </details>
+            <select class="form-select pg-phone-select" name="ordinamento" aria-label="Ordina annunci" data-pg-mobile-submit>
+                <option value="-pubblicato_at" {% if ordinamento == '-pubblicato_at' %}selected{% endif %}>Più recenti</option>
+                <option value="pubblicato_at" {% if ordinamento == 'pubblicato_at' %}selected{% endif %}>Meno recenti</option>
+                <option value="titolo" {% if ordinamento == 'titolo' %}selected{% endif %}>Titolo A–Z</option>
+            </select>
+        </div>
+        <div class="pg-phone-list-toolbar pg-phone-results">
+            <p>{{ annunci|length }} annunc{{ annunci|length|pluralize:"io,i" }}</p>
+            {% include 'scambi/partials/mobile_ad_type_filter.html' %}
+        </div>
+    </form>
+    <div class="pg-phone-ad-grid">
+        {% for annuncio in annunci %}
+            {% include 'scambi/partials/mobile_ad_card.html' %}
+        {% empty %}
+            <p class="pg-phone-empty">Nessun annuncio trovato. <a href="{% url 'lista_annunci' %}">Ripristina i filtri</a>.</p>
+        {% endfor %}
+    </div>
+</section>

@@ -25,6 +25,8 @@ document.addEventListener('click', async function (event) {
             other.setAttribute('aria-label', other.title);
             const icon = other.querySelector('i');
             if (icon) icon.className = saved ? 'fas fa-bookmark text-primary' : 'far fa-bookmark text-muted';
+            const label = other.querySelector('.pg-phone-save-label');
+            if (label) label.textContent = saved ? 'Salvata' : 'Salva';
         });
         const savedRow = button.closest('[data-saved-chain]');
         if (savedRow && !saved) savedRow.remove();

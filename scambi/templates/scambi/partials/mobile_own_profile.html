@@ -1,0 +1,78 @@
+{% load i18n %}
+<section class="pg-phone-page pg-phone-profile d-md-none">
+    <h1 class="pg-phone-title">Il mio profilo</h1>
+    <section class="pg-phone-identity" aria-label="Dati del profilo">
+        <div class="pg-phone-account">
+            <span class="pg-phone-avatar" aria-hidden="true">{{ utente.username|slice:":1"|upper }}</span>
+            <div class="pg-phone-account-info">
+                <div class="pg-phone-name"><strong>{{ utente.username }}</strong>{% if profilo.email_verified %}<small>Verificato</small>{% endif %}</div>
+                {% if profilo.provincia_obj %}<p>{% firstof profilo.citta profilo.provincia_obj.nome %} ({{ profilo.provincia_obj.sigla }})</p>{% elif profilo.citta %}<p>{{ profilo.citta }}</p>{% endif %}
+                <p>Membro da {% language 'it' %}{{ utente.date_joined|date:"F Y"|lower }}{% endlanguage %}</p>
+            </div>
+        </div>
+        <a href="{% url 'modifica_profilo' %}" class="btn btn-outline-primary">Modifica profilo</a>
+    </section>
+    {% with offerte=annunci_offro|length richieste=annunci_cerco|length %}
+    <dl class="pg-phone-stats" aria-label="Statistiche annunci">
+        <div><dt>Annunci totali</dt><dd>{{ offerte|add:richieste }}</dd></div>
+        <div><dt>Offre</dt><dd>{{ offerte }}</dd></div>
+        <div><dt>Cerca</dt><dd>{{ richieste }}</dd></div>
+    </dl>
+    {% endwith %}
+    <section class="pg-phone-plan">
+        {% if profilo.is_premium %}
+            <strong>Account Premium</strong>
+            {% if profilo.premium_scadenza %}<p>Fino al {{ profilo.premium_scadenza|date:"d/m/Y" }}</p>{% endif %}
+        {% else %}
+            <strong>Account gratuito</strong>
+            <p>Fino a 5 annunci Offro e 5 Cerco.</p>
+        {% endif %}
+    </section>
+    <section class="pg-phone-personal" aria-labelledby="pg-phone-personal-title">
+        <h2 id="pg-phone-personal-title">Area personale</h2>
+        <nav class="pg-phone-shortcuts" aria-label="Area personale">
+            <a href="{% url 'miei_annunci' %}">I miei annunci <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+            <a href="{% url 'mie_proposte_catene' %}">Le mie catene <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+            <a href="{% url 'lista_preferiti' %}">I miei preferiti <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+            <a href="{% url 'catene_nascoste' %}">Catene nascoste <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+        </nav>
+    </section>
+    <details class="pg-phone-reviews">
+        <summary><strong>Valutazioni ricevute</strong><span>{{ valutazioni.count }} valutazion{{ valutazioni.count|pluralize:"e,i" }}</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+        {% if valutazioni.count %}
+        <dl>
+            <div><dt>Descrizione dell’oggetto</dt><dd>{{ valutazioni.media_descrizione }}/5</dd></div>
+            <div><dt>Facilità di comunicazione</dt><dd>{{ valutazioni.media_comunicazione }}/5</dd></div>
+            <div><dt>Velocità nella risposta</dt><dd>{{ valutazioni.media_velocita }}/5</dd></div>
+        </dl>
+        {% else %}
+        <p>Nessuna valutazione ricevuta per ora.</p>
+        {% endif %}
+    </details>
+    <section class="pg-phone-owner-list" data-pg-profile-tabs aria-labelledby="pg-phone-owner-heading">
+        <div class="pg-phone-list-toolbar">
+            <h2 id="pg-phone-owner-heading">I miei annunci</h2>
+            {% if annunci_offro or annunci_cerco %}
+            <div class="pg-phone-choices" role="group" aria-label="Tipo di annuncio">
+                <button type="button" class="pg-phone-choice-offro" data-pg-profile-tab="offro" aria-pressed="{{ annunci_offro|yesno:'true,false' }}" aria-controls="pg-phone-offro">Offro</button>
+                <button type="button" class="pg-phone-choice-cerco" data-pg-profile-tab="cerco" aria-pressed="{{ annunci_offro|yesno:'false,true' }}" aria-controls="pg-phone-cerco">Cerco</button>
+            </div>
+            {% endif %}
+        </div>
+        {% if annunci_offro or annunci_cerco %}
+            <div class="pg-phone-ad-grid pg-phone-manage-grid" id="pg-phone-offro" data-pg-profile-panel="offro" {% if not annunci_offro %}hidden{% endif %}>
+                {% for annuncio in annunci_offro %}
+                    {% include 'scambi/partials/mobile_ad_card.html' with manage=True %}
+                {% empty %}<p class="pg-phone-empty">Non hai annunci Offro.</p>{% endfor %}
+            </div>
+            <div class="pg-phone-ad-grid pg-phone-manage-grid" id="pg-phone-cerco" data-pg-profile-panel="cerco" {% if annunci_offro %}hidden{% endif %}>
+                {% for annuncio in annunci_cerco %}
+                    {% include 'scambi/partials/mobile_ad_card.html' with manage=True %}
+                {% empty %}<p class="pg-phone-empty">Non hai annunci Cerco.</p>{% endfor %}
+            </div>
+        {% else %}
+            <p class="pg-phone-empty">Non hai ancora pubblicato annunci.</p>
+        {% endif %}
+        <div class="pg-phone-create"><a href="{% url 'crea_annuncio' %}" class="btn btn-primary">Pubblica annuncio</a></div>
+    </section>
+</section>

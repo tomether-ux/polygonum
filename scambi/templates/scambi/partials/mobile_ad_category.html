@@ -1,0 +1,8 @@
+<label class="pg-phone-field">Categoria
+    <select name="categoria" class="form-select" data-pg-mobile-submit>
+        <option value="">Tutte le categorie</option>
+        {% for categoria in categorie %}
+        <option value="{{ categoria.id }}" {% if categoria_filtro == categoria.id|stringformat:"s" %}selected{% endif %}>{{ categoria.nome }}</option>
+        {% endfor %}
+    </select>
+</label>

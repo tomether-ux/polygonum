@@ -6,17 +6,22 @@
 {% block content %}
 <meta name="polygonum-csrf-token" content="{{ csrf_token }}">
 <link rel="stylesheet" href="{% static 'css/chain-proposals.css' %}">
-<div class="row">
+<div class="row{% if not personalizzato %} pg-phone-page pg-mobile-chains{% endif %}">
     <div class="col-12">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div class="pg-chain-heading d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
             {% if personalizzato %}
             <h1 class="display-4 fw-bold mb-0" style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; color: #2c3e50;">I Miei Scambi Possibili</h1>
             {% else %}
-            <h1 class="display-4 fw-bold mb-0" style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; color: #2c3e50;">Catene di Scambio</h1>
+            <h1 class="display-4 fw-bold mb-0 d-none d-md-block" style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; color: #2c3e50;">Catene di Scambio</h1>
+            <h1 class="pg-phone-title d-md-none">Catene di scambio</h1>
             {% endif %}
 
             {% if user.is_authenticated %}
-            <aside class="pg-community-invite"><div><strong>Scambia nella tua community</strong><p>Trova catene tra oggetti della stessa categoria.</p></div><a href="{% url 'catene_community' %}" class="btn-community-cta" onclick="showPolygonumLoading()">Community</a></aside>
+            <aside class="pg-community-invite">
+                <div class="{% if not personalizzato %}d-none d-md-block{% endif %}"><strong>Scambia nella tua community</strong><p>Trova catene tra oggetti della stessa categoria.</p></div>
+                {% if not personalizzato %}<div class="d-md-none"><strong>Community dello scambio</strong><p>Scambia nella stessa categoria.</p></div>{% endif %}
+                <a href="{% url 'catene_community' %}" class="btn-community-cta" onclick="showPolygonumLoading()">{% if not personalizzato %}<span class="d-none d-md-inline">Community</span><span class="d-md-none">Esplora</span>{% else %}Community{% endif %}</a>
+            </aside>
             {% endif %}
         </div>
 
@@ -27,7 +32,7 @@
 
             <!-- Banner informativo: catene caricate da sessione -->
             {% if from_session and not highlight_ciclo_id %}
-            <div class="alert alert-info alert-dismissible fade show mb-4" role="alert">
+            <div class="pg-loaded-banner alert alert-info alert-dismissible fade show mb-4" role="alert">
                 <i class="fas fa-info-circle me-2"></i>
                 <strong>Catene già caricate!</strong> Stai visualizzando le catene dalla tua ultima ricerca.
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -132,7 +137,7 @@
             {% if user.is_authenticated %}
             <div class="chain-mobile-toolbar d-md-none mb-3">
             <button class="btn btn-outline-primary" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#chainFilters" aria-expanded="false">
+                    data-bs-toggle="collapse" data-bs-target="#chainFilters" aria-controls="chainFilters" aria-expanded="false">
                 Filtri
             </button>
             <button type="button" class="btn btn-primary" onclick="ricalcolaCatene()"><i class="fas fa-rotate me-1"></i>Aggiorna</button>
@@ -197,7 +202,7 @@
                         <input class="form-check-input" type="checkbox" id="includiSinonimi">
                         <label class="form-check-label" for="includiSinonimi">
                             <strong>Mostra sinonimi</strong>
-                            <i class="fas fa-info-circle filter-info-icon"
+                            <i class="fas fa-info-circle filter-info-icon" tabindex="0"
                                data-bs-toggle="tooltip" data-bs-placement="top"
                                title="Include anche le catene trovate tramite parole simili (sinonimi), non solo le corrispondenze identiche."></i>
                         </label>
@@ -210,7 +215,7 @@
                         <input class="form-check-input" type="checkbox" id="soloMatchEsatti">
                         <label class="form-check-label" for="soloMatchEsatti">
                             <strong>Solo match esatti</strong>
-                            <i class="fas fa-info-circle filter-info-icon"
+                            <i class="fas fa-info-circle filter-info-icon" tabindex="0"
                                data-bs-toggle="tooltip" data-bs-placement="top"
                                title="Mostra solo le catene in cui ciò che cerchi corrisponde esattamente a ciò che viene offerto, senza sinonimi o corrispondenze parziali."></i>
                         </label>
@@ -223,7 +228,7 @@
                         <input class="form-check-input" type="checkbox" id="scambiAllaPari">
                         <label class="form-check-label" for="scambiAllaPari">
                             <strong>Scambi alla pari</strong>
-                            <i class="fas fa-info-circle filter-info-icon"
+                            <i class="fas fa-info-circle filter-info-icon" tabindex="0"
                                data-bs-toggle="tooltip" data-bs-placement="top"
                                title="Tutti gli oggetti scambiati devono condividere almeno una fascia di valore. Con alternative, verifica la combinazione scelta; eventuali conguagli si concordano tra partecipanti."></i>
                         </label>
@@ -264,9 +269,11 @@
             <h2 id="catene-scambio" class="modern-section-title mb-0">
                 <span class="title-icon">🔗</span>
                 Catene disponibili
-                <span class="title-badge">{{ totale_catene }}</span>
+                <span class="title-badge{% if not personalizzato %} d-none d-md-inline{% endif %}">{{ totale_catene }}</span>
+                {% if not personalizzato %}<span class="pg-phone-chain-count d-md-none">{{ totale_catene }}</span>{% endif %}
             </h2>
-            <button type="button" class="btn btn-outline-secondary btn-sm flex-shrink-0" onclick="compactAllChains()"><i class="fas fa-compress-alt me-1"></i>Compatta tutto</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm flex-shrink-0{% if not personalizzato %} d-none d-md-inline-flex{% endif %}" onclick="compactAllChains()"><i class="fas fa-compress-alt me-1"></i>Compatta tutto</button>
+            {% if not personalizzato %}<button type="button" class="pg-phone-compact d-md-none" aria-pressed="false" onclick="compactAllChains(this)">Compatta tutte</button>{% endif %}
         </div>
 
         <!-- Raggruppamento per numero di partecipanti -->
@@ -274,11 +281,11 @@
             <!-- Gruppo 2 persone - Line -->
             {% if catene_2 %}
             <div class="chain-group mb-4">
-                <button class="chain-group-header" onclick="toggleGroup('group-2', this)">
+                <button type="button" class="chain-group-header" aria-expanded="false" aria-controls="group-2" onclick="toggleGroup('group-2', this)">
                     <div class="group-title">
                         <span class="group-icon">➖</span>
                         <span class="group-name">Line</span>
-                        <span class="group-description">2 persone</span>
+                        <span class="group-description"><span class="d-none d-md-inline">2 persone</span><span class="d-md-none">2 partecipanti</span></span>
                     </div>
                     <div class="group-meta">
                         <span class="group-count-badge" data-total="{{ totale_catene_2 }}">{{ catene_2|length }}{% if catene_2_limitata %} di {{ totale_catene_2 }}{% endif %} catene</span>
@@ -287,7 +294,7 @@
                 </button>
                 <div id="group-2" class="chain-group-content">
                     {% for catena in catene_2 %}
-                    {% include "scambi/partials/chain_card.html" %}
+                    {% include "scambi/partials/chain_card.html" with phone_chain=True %}
                     {% endfor %}
                 </div>
                 {% if not tipo_catena_selezionato and catene_2_limitata %}
@@ -303,7 +310,7 @@
             <!-- Gruppo 3 persone - Triangle -->
             {% if catene_3 %}
             <div class="chain-group mb-4">
-                <button class="chain-group-header" onclick="toggleGroup('group-3', this)">
+                <button type="button" class="chain-group-header" aria-expanded="false" aria-controls="group-3" onclick="toggleGroup('group-3', this)">
                     <div class="group-title">
                         <span class="group-icon">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -311,7 +318,7 @@
                             </svg>
                         </span>
                         <span class="group-name">Triangle</span>
-                        <span class="group-description">3 persone</span>
+                        <span class="group-description"><span class="d-none d-md-inline">3 persone</span><span class="d-md-none">3 partecipanti</span></span>
                     </div>
                     <div class="group-meta">
                         <span class="group-count-badge" data-total="{{ totale_catene_3 }}">{{ catene_3|length }}{% if catene_3_limitata %} di {{ totale_catene_3 }}{% endif %} catene</span>
@@ -320,7 +327,7 @@
                 </button>
                 <div id="group-3" class="chain-group-content">
                     {% for catena in catene_3 %}
-                    {% include "scambi/partials/chain_card.html" %}
+                    {% include "scambi/partials/chain_card.html" with phone_chain=True %}
                     {% endfor %}
                 </div>
                 {% if not tipo_catena_selezionato and catene_3_limitata %}
@@ -336,7 +343,7 @@
             <!-- Gruppo 4 persone - Square -->
             {% if catene_4 %}
             <div class="chain-group mb-4">
-                <button class="chain-group-header" onclick="toggleGroup('group-4', this)">
+                <button type="button" class="chain-group-header" aria-expanded="false" aria-controls="group-4" onclick="toggleGroup('group-4', this)">
                     <div class="group-title">
                         <span class="group-icon">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -344,7 +351,7 @@
                             </svg>
                         </span>
                         <span class="group-name">Square</span>
-                        <span class="group-description">4 persone</span>
+                        <span class="group-description"><span class="d-none d-md-inline">4 persone</span><span class="d-md-none">4 partecipanti</span></span>
                     </div>
                     <div class="group-meta">
                         <span class="group-count-badge" data-total="{{ totale_catene_4 }}">{{ catene_4|length }}{% if catene_4_limitata %} di {{ totale_catene_4 }}{% endif %} catene</span>
@@ -353,7 +360,7 @@
                 </button>
                 <div id="group-4" class="chain-group-content">
                     {% for catena in catene_4 %}
-                    {% include "scambi/partials/chain_card.html" %}
+                    {% include "scambi/partials/chain_card.html" with phone_chain=True %}
                     {% endfor %}
                 </div>
                 {% if not tipo_catena_selezionato and catene_4_limitata %}
@@ -369,7 +376,7 @@
             <!-- Gruppo 5 persone - Pentagon -->
             {% if catene_5 %}
             <div class="chain-group mb-4">
-                <button class="chain-group-header" onclick="toggleGroup('group-5', this)">
+                <button type="button" class="chain-group-header" aria-expanded="false" aria-controls="group-5" onclick="toggleGroup('group-5', this)">
                     <div class="group-title">
                         <span class="group-icon">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -377,7 +384,7 @@
                             </svg>
                         </span>
                         <span class="group-name">Pentagon</span>
-                        <span class="group-description">5 persone</span>
+                        <span class="group-description"><span class="d-none d-md-inline">5 persone</span><span class="d-md-none">5 partecipanti</span></span>
                     </div>
                     <div class="group-meta">
                         <span class="group-count-badge" data-total="{{ totale_catene_5 }}">{{ catene_5|length }}{% if catene_5_limitata %} di {{ totale_catene_5 }}{% endif %} catene</span>
@@ -386,7 +393,7 @@
                 </button>
                 <div id="group-5" class="chain-group-content">
                     {% for catena in catene_5 %}
-                    {% include "scambi/partials/chain_card.html" %}
+                    {% include "scambi/partials/chain_card.html" with phone_chain=True %}
                     {% endfor %}
                 </div>
                 {% if not tipo_catena_selezionato and catene_5_limitata %}
@@ -402,7 +409,7 @@
             <!-- Gruppo 6 persone - Hexagon -->
             {% if catene_6 %}
             <div class="chain-group mb-4">
-                <button class="chain-group-header" onclick="toggleGroup('group-6', this)">
+                <button type="button" class="chain-group-header" aria-expanded="false" aria-controls="group-6" onclick="toggleGroup('group-6', this)">
                     <div class="group-title">
                         <span class="group-icon">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -410,7 +417,7 @@
                             </svg>
                         </span>
                         <span class="group-name">Hexagon</span>
-                        <span class="group-description">6 persone</span>
+                        <span class="group-description"><span class="d-none d-md-inline">6 persone</span><span class="d-md-none">6 partecipanti</span></span>
                     </div>
                     <div class="group-meta">
                         <span class="group-count-badge" data-total="{{ totale_catene_6 }}">{{ catene_6|length }}{% if catene_6_limitata %} di {{ totale_catene_6 }}{% endif %} catene</span>
@@ -419,7 +426,7 @@
                 </button>
                 <div id="group-6" class="chain-group-content">
                     {% for catena in catene_6 %}
-                    {% include "scambi/partials/chain_card.html" %}
+                    {% include "scambi/partials/chain_card.html" with phone_chain=True %}
                     {% endfor %}
                 </div>
                 {% if not tipo_catena_selezionato and catene_6_limitata %}
@@ -519,22 +526,55 @@
 </div>
 
 <script>
+function isPhoneChainLayout() {
+    return window.matchMedia('(max-width: 767.98px)').matches &&
+        Boolean(document.querySelector('.pg-mobile-chains'));
+}
+
+function setPhoneChainGroup(header, expanded) {
+    header.closest('.chain-group').classList.toggle('expanded', expanded);
+    header.setAttribute('aria-expanded', String(expanded));
+}
+
+function setPhoneChainDetails(card, expanded) {
+    card.classList.toggle('collapsed', !expanded);
+    card.querySelectorAll('[data-chain-detail-toggle]').forEach(button => {
+        button.setAttribute('aria-expanded', String(expanded));
+        if (button.classList.contains('pg-phone-chain-detail')) {
+            button.textContent = expanded ? 'Chiudi' : 'Dettagli';
+        }
+    });
+}
+
 // Toggle collapsible group
 function toggleGroup(groupId, header) {
     const content = document.getElementById(groupId);
     const chevron = header.querySelector('.chevron-icon');
     const group = header.closest('.chain-group');
 
+    if (isPhoneChainLayout()) {
+        setPhoneChainGroup(header, !group.classList.contains('expanded'));
+        const compact = document.querySelector('.pg-phone-compact');
+        if (compact) {
+            const closed = !document.querySelector('.chain-group.expanded');
+            compact.setAttribute('aria-pressed', String(closed));
+            compact.textContent = closed ? 'Espandi tutte' : 'Compatta tutte';
+        }
+        return;
+    }
+
     if (content.style.maxHeight && content.style.maxHeight !== '0px') {
         // Close
         content.style.maxHeight = '0px';
         chevron.style.transform = 'rotate(0deg)';
         group.classList.remove('expanded');
+        header.setAttribute('aria-expanded', 'false');
     } else {
         // Open
         content.style.maxHeight = content.scrollHeight + 'px';
         chevron.style.transform = 'rotate(180deg)';
         group.classList.add('expanded');
+        header.setAttribute('aria-expanded', 'true');
     }
 }
 
@@ -558,13 +598,27 @@ function toggleCard(headerEl, evt) {
     }
 }
 
-function compactAllChains() {
+function compactAllChains(phoneButton) {
+    if (phoneButton && isPhoneChainLayout()) {
+        const expand = phoneButton.getAttribute('aria-pressed') === 'true';
+        document.querySelectorAll('.pg-mobile-chains .chain-group-header').forEach(header => {
+            setPhoneChainGroup(header, expand);
+        });
+        document.querySelectorAll('.pg-mobile-chains .modern-chain-card').forEach(card => {
+            setPhoneChainDetails(card, expand);
+        });
+        phoneButton.setAttribute('aria-pressed', String(!expand));
+        phoneButton.textContent = expand ? 'Compatta tutte' : 'Espandi tutte';
+        return;
+    }
     document.querySelectorAll('.modern-chain-card').forEach(card => card.classList.add('collapsed'));
     document.querySelectorAll('.chain-group-content').forEach(content => {
         content.style.maxHeight = '0px';
         content.closest('.chain-group').classList.remove('expanded');
         const chevron = content.closest('.chain-group').querySelector('.chevron-icon');
         if (chevron) chevron.style.transform = 'rotate(0deg)';
+        const header = content.closest('.chain-group').querySelector('.chain-group-header');
+        if (header) header.setAttribute('aria-expanded', 'false');
     });
 }
 
@@ -677,6 +731,11 @@ function aggiornaContatori() {
             }
         }
     });
+    const phoneCount = document.querySelector('.pg-phone-chain-count');
+    if (phoneCount) {
+        const cards = document.querySelectorAll('.pg-mobile-chains .chains-grouped-container .modern-chain-card');
+        phoneCount.textContent = Array.from(cards).filter(card => card.style.display !== 'none').length;
+    }
 }
 
 // Filtra catene per annuncio specifico (dropdown)
@@ -713,6 +772,17 @@ document.addEventListener('DOMContentLoaded', function() {
             card.classList.add('collapsed');
         });
     }
+    if (isPhoneChainLayout()) {
+        document.querySelectorAll('.pg-mobile-chains .chain-group-header').forEach(header => {
+            setPhoneChainGroup(header, true);
+        });
+    }
+    document.querySelectorAll('[data-chain-detail-toggle]').forEach(button => {
+        button.addEventListener('click', function () {
+            const card = button.closest('.modern-chain-card');
+            setPhoneChainDetails(card, card.classList.contains('collapsed'));
+        });
+    });
 
     // Inizializza i tooltip Bootstrap (icone info dei filtri)
     const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
@@ -2278,6 +2348,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 groupContent.style.maxHeight = groupContent.scrollHeight + 'px';
                 chevron.style.transform = 'rotate(180deg)';
                 chainGroup.classList.add('expanded');
+                header.setAttribute('aria-expanded', 'true');
                 console.log('📂 Gruppo', groupId, 'aperto automaticamente');
             }
         }

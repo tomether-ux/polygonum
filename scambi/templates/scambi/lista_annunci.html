@@ -1,9 +1,11 @@
 {% extends 'scambi/base.html' %}
+{% load static %}
 
 {% block title %}Tutti gli annunci — Polygonum{% endblock %}
 
 {% block content %}
-<form method="get" id="annunciFilters">
+{% include 'scambi/partials/mobile_listings.html' %}
+<form method="get" id="annunciFilters" class="d-none d-md-block">
 <header class="pg-listing-header">
     <div class="pg-title-row d-flex justify-content-between align-items-end gap-3">
         <div>
@@ -95,6 +97,7 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="{% static 'js/mobile-listings.js' %}?v=20261211" defer></script>
 <script>
 document.querySelectorAll('.pg-type-toggle input').forEach(function (input) {
     input.addEventListener('change', function () {

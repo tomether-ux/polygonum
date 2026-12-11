@@ -1,10 +1,12 @@
 {% extends 'scambi/base.html' %}
+{% load static %}
 
 {% block title %}I Miei Annunci - Polygonum{% endblock %}
 
 {% block content %}
+{% include 'scambi/partials/mobile_my_ads.html' %}
 <!-- Header Section -->
-<section class="bg-white py-4 shadow-sm">
+<section class="bg-white py-4 shadow-sm d-none d-md-block">
     <div class="container">
         <div class="row align-items-center">
             <div class="col-lg-6">
@@ -28,7 +30,7 @@
 </section>
 
 <!-- Filtri -->
-<section class="py-4 border-bottom">
+<section class="py-4 border-bottom d-none d-md-block">
     <div class="container">
         {% if numero_scaduti %}
         <div class="alert alert-info">
@@ -80,7 +82,7 @@
 </section>
 
 <!-- Lista Annunci -->
-<section class="py-5">
+<section class="py-5 d-none d-md-block">
     <div class="container">
         {% if annunci %}
             <!-- Stats -->
@@ -205,7 +207,7 @@
 </section>
 
 <!-- Link per tornare a tutti gli annunci -->
-<section class="bg-light py-4">
+<section class="bg-light py-4 d-none d-md-block">
     <div class="container text-center">
         <a href="{% url 'lista_annunci' %}" class="btn btn-outline-primary btn-lg">
             <i class="fas fa-list me-2"></i>Visualizza Tutti gli Annunci della Piattaforma
@@ -344,4 +346,7 @@
     }
 }
 </style>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/mobile-listings.js' %}?v=20261211" defer></script>
 {% endblock %}

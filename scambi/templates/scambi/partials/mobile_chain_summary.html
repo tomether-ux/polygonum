@@ -1,0 +1,41 @@
+<div class="pg-phone-chain-summary d-md-none">
+    {% with io=catena.utenti|first mittente=catena.utenti|last %}
+    <dl class="pg-phone-chain-pair">
+        {% if io.offerta %}
+        <div>
+            <dt>Offri</dt>
+            <dd>
+                <a href="{% url 'dettaglio_annuncio' io.offerta.id %}">{{ io.offerta.titolo }}</a>
+                {% if io.offerta_opzioni|length > 1 %}
+                {% with extra=io.offerta_opzioni|length|add:"-1" %}<button type="button" class="pg-phone-chain-more" data-chain-detail-toggle aria-expanded="false" aria-controls="chain-details-{{ catena.id_ciclo }}">+{{ extra }} opzion{{ extra|pluralize:"e,i" }}</button>{% endwith %}
+                {% endif %}
+            </dd>
+        </div>
+        {% endif %}
+        {% if mittente.offerta %}
+        <div>
+            <dt>Ricevi</dt>
+            <dd>
+                <a href="{% url 'dettaglio_annuncio' mittente.offerta.id %}">{{ mittente.offerta.titolo }}</a>
+                {% if mittente.offerta_opzioni|length > 1 %}
+                {% with extra=mittente.offerta_opzioni|length|add:"-1" %}<button type="button" class="pg-phone-chain-more" data-chain-detail-toggle aria-expanded="false" aria-controls="chain-details-{{ catena.id_ciclo }}">+{{ extra }} opzion{{ extra|pluralize:"e,i" }}</button>{% endwith %}
+                {% endif %}
+            </dd>
+        </div>
+        {% endif %}
+    </dl>
+    {% endwith %}
+    <div class="pg-phone-chain-status">
+        <span class="badge-interessati" aria-live="polite"><span class="count-text">0/{{ catena.utenti|length }}</span> interessati</span>
+        <button type="button" class="pg-phone-chain-detail" data-chain-detail-toggle aria-expanded="false" aria-controls="chain-details-{{ catena.id_ciclo }}">Dettagli</button>
+    </div>
+    {% if user.is_authenticated and catena.id_ciclo %}
+    <div class="pg-phone-chain-actions">
+        <button type="button" class="btn-mi-interessa{% if catena.id_ciclo in cicli_interessati %} interested{% endif %}" onclick="proponiCatena({{ catena.id_ciclo }}, event)">{% if catena.id_ciclo in cicli_interessati %}Interessato{% else %}Mi interessa{% endif %}</button>
+        <button type="button" class="btn chain-save-button js-save-chain" data-cycle-id="{{ catena.id_ciclo }}" data-hash="{{ catena.hash_catena|default:'' }}" aria-label="{% if catena.is_favorita %}Rimuovi dai salvati{% else %}Salva per dopo{% endif %}" aria-pressed="{{ catena.is_favorita|yesno:'true,false' }}">
+            <i class="{% if catena.is_favorita %}fas{% else %}far{% endif %} fa-bookmark" aria-hidden="true"></i>
+            <span class="pg-phone-save-label">{% if catena.is_favorita %}Salvata{% else %}Salva{% endif %}</span>
+        </button>
+    </div>
+    {% endif %}
+</div>

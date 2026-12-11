@@ -1,0 +1,7 @@
+<div class="pg-phone-choices" role="group" aria-label="Tipo di annuncio">
+    {# Valori espliciti anche con entrambe le caselle deselezionate. #}
+    <input type="hidden" name="offro" value="0">
+    <input type="hidden" name="cerco" value="0">
+    <label class="pg-phone-choice-offro"><input type="checkbox" name="offro" value="1" {% if mostra_offro %}checked{% endif %} data-pg-mobile-submit><span>Offro</span></label>
+    <label class="pg-phone-choice-cerco"><input type="checkbox" name="cerco" value="1" {% if mostra_cerco %}checked{% endif %} data-pg-mobile-submit><span>Cerco</span></label>
+</div>

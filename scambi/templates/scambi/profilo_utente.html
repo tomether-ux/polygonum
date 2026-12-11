@@ -1,7 +1,9 @@
 {% extends 'scambi/base.html' %}
+{% load static %}
 {% block title %}Profilo di {{ utente.username }} - Polygonum{% endblock %}
 {% block content %}
-<div class="pg-profile py-4">
+{% if is_own_profile %}{% include 'scambi/partials/mobile_own_profile.html' %}{% endif %}
+<div class="pg-profile py-4{% if is_own_profile %} d-none d-md-block{% endif %}">
   <header class="pg-profile-header pg-panel p-4 p-lg-5 mb-4">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
       <div><div class="pg-eyebrow mb-2">Profilo</div><h1 class="page-title mb-2">{{ utente.username }}</h1>
@@ -27,4 +29,7 @@
   {% if annunci_cerco %}<section class="pg-profile-list pg-panel mb-4"><div class="pg-profile-list-head"><button class="pg-profile-list-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#profileRequests" aria-expanded="true"><span class="h4 mb-0">Cosa cerca <small>{{ annunci_cerco.count }}</small></span><i class="fas fa-chevron-down"></i></button></div><div class="collapse show" id="profileRequests"><div class="pg-profile-grid">{% for annuncio in annunci_cerco %}<div>{% include 'scambi/partials/annuncio_card.html' with annuncio=annuncio manage=is_own_profile %}</div>{% endfor %}</div></div></section>{% endif %}
   {% if totale_annunci == 0 %}<section class="pg-panel text-center p-5"><h2 class="h4">Nessun annuncio pubblicato</h2>{% if is_own_profile %}<p class="text-muted">Inizia pubblicando ciò che offri o stai cercando.</p><a href="{% url 'crea_annuncio' %}" class="btn btn-primary">Crea il primo annuncio</a>{% endif %}</section>{% endif %}
 </div>
+{% endblock %}
+{% block extra_js %}
+{% if is_own_profile %}<script src="{% static 'js/mobile-listings.js' %}?v=20261211" defer></script>{% endif %}
 {% endblock %}

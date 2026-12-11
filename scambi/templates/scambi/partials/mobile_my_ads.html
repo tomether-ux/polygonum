@@ -1,0 +1,39 @@
+<section class="pg-phone-page pg-phone-my-ads d-md-none">
+    <div class="pg-phone-list-toolbar pg-phone-my-title">
+        <h1 class="pg-phone-title">I miei annunci</h1>
+        <a href="{% url 'crea_annuncio' %}" class="btn btn-primary pg-phone-new-ad"><i class="fas fa-plus" aria-hidden="true"></i> Nuovo annuncio</a>
+    </div>
+    <p class="pg-phone-subtitle">Gestisci i tuoi annunci di scambio.</p>
+    <form method="get" class="pg-phone-filter-form">
+        <div class="pg-phone-list-toolbar">
+            <div class="pg-phone-search">
+                <button type="submit" aria-label="Cerca"><i class="fas fa-search" aria-hidden="true"></i></button>
+                <input type="search" name="q" value="{{ query }}" placeholder="Cerca nei miei annunci…" aria-label="Cerca nei miei annunci">
+            </div>
+            <details class="pg-phone-filter-menu">
+                <summary>Filtri{% if categoria_filtro %} · 1{% endif %}</summary>
+                <div class="pg-phone-filter-popover">
+                    {% include 'scambi/partials/mobile_ad_category.html' %}
+                    <a href="{% url 'miei_annunci' %}">Azzera filtri</a>
+                </div>
+            </details>
+        </div>
+        <div class="pg-phone-list-toolbar">
+            <select name="stato" class="form-select pg-phone-select" aria-label="Stato annuncio" data-pg-mobile-submit>
+                <option value="tutti" {% if stato_filtro == 'tutti' %}selected{% endif %}>Tutti gli stati</option>
+                <option value="attivi" {% if stato_filtro == 'attivi' %}selected{% endif %}>Attivi</option>
+                <option value="disattivati" {% if stato_filtro == 'disattivati' %}selected{% endif %}>Disattivati</option>
+                <option value="scaduti" {% if stato_filtro == 'scaduti' %}selected{% endif %}>Scaduti</option>
+            </select>
+            {% include 'scambi/partials/mobile_ad_type_filter.html' %}
+        </div>
+    </form>
+    <p class="pg-phone-result-count">{{ annunci|length }} annunc{{ annunci|length|pluralize:"io,i" }}</p>
+    <div class="pg-phone-ad-grid pg-phone-manage-grid">
+        {% for annuncio in annunci %}
+            {% include 'scambi/partials/mobile_ad_card.html' with manage=True show_description=True %}
+        {% empty %}
+            <p class="pg-phone-empty">Nessun annuncio trovato. <a href="{% url 'miei_annunci' %}">Rimuovi i filtri</a> o <a href="{% url 'crea_annuncio' %}">pubblica un annuncio</a>.</p>
+        {% endfor %}
+    </div>
+</section>

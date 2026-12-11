@@ -1,5 +1,6 @@
 <div class="modern-chain-card high-quality mb-4" id="ciclo-{{ catena.id_ciclo }}" data-ciclo-id="{{ catena.id_ciclo }}" data-requires-selection="{{ catena.richiede_scelta_annunci|yesno:'true,false' }}" data-has-active-proposal="unknown" data-usa-sinonimi="{{ catena.usa_sinonimi|default:'false'|lower }}" data-ha-match-parziali="{{ catena.ha_match_parziali|default:'false'|lower }}" data-fasce-pari="{{ catena.fasce_pari|default:'false'|lower }}" data-annunci-ids="{% if catena.annunci_ids %}{{ catena.annunci_ids|join:',' }}{% else %}{% for utente in catena.utenti %}{% if utente.richiede %}{{ utente.richiede.id }}{% endif %}{% if utente.offerta %}{% if utente.richiede %},{% endif %}{{ utente.offerta.id }}{% endif %}{% if not forloop.last %},{% endif %}{% endfor %}{% endif %}">
-    <div class="chain-card-header" onclick="toggleCard(this, event)" style="cursor: pointer;">
+    {% if phone_chain and not personalizzato and catena.id_ciclo %}{% include 'scambi/partials/mobile_chain_summary.html' %}{% endif %}
+    <div class="chain-card-header{% if phone_chain and not personalizzato and catena.id_ciclo %} d-none d-md-block{% endif %}" onclick="toggleCard(this, event)" style="cursor: pointer;">
         <div class="d-flex justify-content-between align-items-start flex-column flex-md-row">
             <div class="chain-title">
                 <i class="fas fa-chevron-down card-chevron" title="Comprimi/espandi catena"></i>
@@ -51,7 +52,7 @@
             </div>
 
             <!-- Mobile: badge + bottone sotto al titolo, sempre visibili -->
-            {% if user.is_authenticated and catena.id_ciclo %}
+            {% if user.is_authenticated and catena.id_ciclo and not phone_chain or user.is_authenticated and catena.id_ciclo and personalizzato %}
             <div class="chain-mobile-summary d-md-none w-100">
                 {% with io=catena.utenti|first mittente=catena.utenti|last %}
                     {% if io.offerta %}
@@ -106,7 +107,12 @@
         </div>
     </div>
 
-	    <div class="chain-card-body">
+	    <div class="chain-card-body"{% if phone_chain and not personalizzato and catena.id_ciclo %} id="chain-details-{{ catena.id_ciclo }}"{% endif %}>
+	        {% if phone_chain and not personalizzato and catena.id_ciclo %}
+            <div class="pg-phone-chain-hide d-md-none">
+                <button type="button" class="btn btn-link" onclick="nascondiCatena({{ catena.id_ciclo }}, event)">Nascondi questa catena</button>
+            </div>
+	        {% endif %}
 	        <div class="active-chain-selection mb-3" hidden>
 	            <div class="active-chain-selection-title">
 	                <i class="fas fa-check-circle me-1"></i>

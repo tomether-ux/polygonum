@@ -235,6 +235,10 @@ def miei_annunci(request):
     tipo_filtro = request.GET.get('tipo')
     categoria_filtro = request.GET.get('categoria')
     stato_filtro = request.GET.get('stato', 'tutti')
+    query = request.GET.get('q', '').strip()[:200]
+    has_type_params = 'offro' in request.GET or 'cerco' in request.GET
+    mostra_offro = request.GET.get('offro') == '1' if has_type_params else tipo_filtro != 'cerco'
+    mostra_cerco = request.GET.get('cerco') == '1' if has_type_params else tipo_filtro != 'offro'
 
     # Filtra per utente corrente
     annunci = Annuncio.objects.filter(utente=request.user)
@@ -249,10 +253,17 @@ def miei_annunci(request):
         annunci = annunci.filter(scaduti)
     # Se stato_filtro == 'tutti', non filtra per attivo
 
-    if tipo_filtro:
+    if has_type_params:
+        tipi_attivi = [tipo for tipo, mostra in [('offro', mostra_offro), ('cerco', mostra_cerco)] if mostra]
+        annunci = annunci.filter(tipo__in=tipi_attivi) if tipi_attivi else annunci.none()
+    elif tipo_filtro:
         annunci = annunci.filter(tipo=tipo_filtro)
     if categoria_filtro:
         annunci = annunci.filter(categoria_id=categoria_filtro)
+    if query:
+        annunci = annunci.filter(
+            Q(titolo__icontains=query) | Q(descrizione__icontains=query) | Q(categoria__nome__icontains=query)
+        )
 
     annunci = annunci.order_by('-pubblicato_at')
 
@@ -265,6 +276,9 @@ def miei_annunci(request):
         'categoria_filtro': categoria_filtro,
         'stato_filtro': stato_filtro,
         'numero_scaduti': numero_scaduti,
+        'query': query,
+        'mostra_offro': mostra_offro,
+        'mostra_cerco': mostra_cerco,
     })
 
 @ratelimit(key=get_real_ip_for_ratelimit, rate='60/m', method='GET')
