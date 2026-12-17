@@ -1,15 +1,16 @@
 {% extends 'scambi/base.html' %}
 {% block title %}Le mie catene - Polygonum{% endblock %}
 {% block content %}
-<header class="pg-listing-header d-flex justify-content-between align-items-end gap-3">
+{% include 'scambi/partials/mobile_my_chains.html' with catene_info=phone_catene_info total_catene=phone_catene_info|length %}
+<header class="pg-listing-header d-flex justify-content-between align-items-end gap-3 pg-desktop-copy">
   <div><div class="pg-eyebrow mb-2">Scambi in corso</div><h1 class="page-title">Le mie catene</h1><p class="page-subtitle mb-0">{{ total_catene }} catena{{ total_catene|pluralize }} seguita{{ total_catene|pluralize:"a,e" }}</p></div>
   <a href="{% url 'catene_scambio' %}" class="btn btn-primary">Esplora catene</a>
 </header>
 
 {% if total_catene == 0 %}
-<div class="pg-panel text-center p-5"><h2 class="h4">Nessuna catena seguita</h2><p class="text-muted">Quando premi “Mi interessa”, la catena comparirà qui.</p><a href="{% url 'catene_scambio' %}" class="btn btn-outline-primary">Trova una catena</a></div>
+<div class="pg-panel text-center p-5 pg-desktop-copy"><h2 class="h4">Nessuna catena seguita</h2><p class="text-muted">Quando premi “Mi interessa”, la catena comparirà qui.</p><a href="{% url 'catene_scambio' %}" class="btn btn-outline-primary">Trova una catena</a></div>
 {% else %}
-<div class="pg-my-chains">
+<div class="pg-my-chains pg-desktop-copy">
 {% for catena in catene_info %}
   <article class="modern-chain-card collapsed" data-my-chain>
     <button class="chain-card-header pg-my-chain-header" type="button" data-bs-toggle="collapse" data-bs-target="#my-chain-{{ forloop.counter }}" aria-expanded="false">

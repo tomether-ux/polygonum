@@ -2,7 +2,9 @@
 
 {% block title %}Login - Polygonum{% endblock %}
 
+{% block mobile_page %} pg-mpage-form pg-mpage-auth pg-mpage-login{% endblock %}
 {% block content %}
+<h1 class="d-md-none pa-mobile-only-title">Accedi</h1>
 <!-- Login Form -->
 <section class="py-5">
     <div class="container">
@@ -10,7 +12,7 @@
             <div class="col-lg-5 col-md-7">
                 <div class="card border-0 shadow-lg">
                     <div class="card-body p-5">
-                        <div class="text-center mb-4">
+                        <div class="text-center mb-4 pg-desktop-copy">
                             <div class="bg-polygonum-secondary rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
                                  style="width: 80px; height: 80px;">
                                 <i class="fas fa-user fa-2x text-polygonum-primary"></i>

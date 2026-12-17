@@ -3,8 +3,9 @@
 {% block title %}I Miei Preferiti - Polygonum{% endblock %}
 
 {% block content %}
+{% include 'scambi/partials/mobile_favorites.html' %}
 <!-- Header Section -->
-<section class="bg-polygonum-secondary py-4">
+<section class="bg-polygonum-secondary py-4 pg-desktop-copy">
     <div class="container">
         <div class="row">
             <div class="col-12 text-center">
@@ -17,7 +18,7 @@
     </div>
 </section>
 
-<section class="pg-panel p-4 mt-4" id="catene-salvate">
+<section class="pg-panel p-4 mt-4 pg-desktop-copy" id="catene-salvate">
     <h2 class="h4">Catene salvate per dopo</h2>
     <p class="text-muted">Una raccolta privata: salvarle non comunica interesse agli altri partecipanti.</p>
     {% for salvata in catene_salvate %}
@@ -28,7 +29,7 @@
     {% empty %}<p class="mb-0">Nessuna catena salvata. Usa il segnalibro nella ricerca catene.</p>{% endfor %}
 </section>
 <!-- Content Section -->
-<section class="py-5">
+<section class="py-5 pg-desktop-copy">
     <div class="container">
         {% if preferiti %}
             <div class="row mb-4">

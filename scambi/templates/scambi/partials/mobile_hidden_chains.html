@@ -1,0 +1,37 @@
+<section class="pg-phone-page pg-m-page d-md-none" data-pg-hidden-chains>
+  <a class="pg-m-link" href="{% url 'modifica_profilo' %}"><i class="fas fa-chevron-left me-1" aria-hidden="true"></i>Modifica profilo</a>
+  <h1 class="pg-phone-title">Catene nascoste</h1>
+  <p class="pg-m-muted mb-0">Le catene che nascondi spariscono solo dai tuoi risultati.</p>
+  <p class="pg-m-label mb-0" data-pg-hidden-count data-total="{{ totale_catene_nascoste }}"{% if not catene_info %} hidden{% endif %}>{{ totale_catene_nascoste }} caten{{ totale_catene_nascoste|pluralize:"a,e" }} nascost{{ totale_catene_nascoste|pluralize:"a,e" }}</p>
+  <div class="pg-m-undo" data-pg-hidden-feedback hidden><p role="status" class="mb-0"></p><button type="button" class="pg-m-link" data-pg-hidden-undo hidden>Annulla</button></div>
+  {% for entry in catene_info %}
+  <article class="pg-m-card" data-pg-hidden-entry>
+    <div class="pg-m-title-row pg-m-pad">
+      <div>
+        <h2 class="pg-m-h2">{% include 'scambi/partials/mobile_chain_kind.html' with size=entry.ciclo.lunghezza %}</h2>
+        <p class="pg-m-muted mb-0">{{ entry.ciclo.lunghezza }} partecipanti{% if not entry.ciclo.valido %} · Non più disponibile{% endif %}</p>
+      </div>
+      <form method="post" action="{% url 'ripristina_catena' entry.ciclo.id %}" data-pg-restore{% if entry.ciclo.valido %} data-hide-url="{% url 'nascondi_catena' entry.ciclo.id %}"{% endif %}>
+        {% csrf_token %}<button class="btn btn-outline-primary" aria-label="Ripristina catena con {{ entry.ciclo.lunghezza }} partecipanti" type="submit">Ripristina</button>
+      </form>
+    </div>
+    {% if entry.phone_receive or entry.phone_offer %}
+      <dl class="pg-m-pair">
+        <div><dt>Ricevi</dt><dd>{{ entry.phone_receive|default:"—" }}</dd></div>
+        <div><dt>Offri</dt><dd>{{ entry.phone_offer|default:"—" }}</dd></div>
+      </dl>
+    {% elif entry.titoli %}<p class="pg-m-muted pg-m-pad mb-0">{{ entry.titoli|slice:":2"|join:" · " }}</p>{% endif %}
+  </article>
+  {% endfor %}
+  <div class="pg-m-card pg-m-pad" data-pg-hidden-empty{% if catene_info %} hidden{% endif %}>
+    <h2 class="pg-m-h2">Non hai catene nascoste</h2>
+    <a class="pg-m-link" href="{% url 'catene_scambio' %}">Torna alle catene di scambio</a>
+  </div>
+  {% if pagina.has_other_pages %}
+  <nav class="pg-m-title-row" aria-label="Pagine catene nascoste">
+    {% if pagina.has_previous %}<a class="pg-m-link" href="?page={{ pagina.previous_page_number }}">Precedente</a>{% endif %}
+    <span>Pagina {{ pagina.number }} di {{ pagina.paginator.num_pages }}</span>
+    {% if pagina.has_next %}<a class="pg-m-link" href="?page={{ pagina.next_page_number }}">Successiva</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>

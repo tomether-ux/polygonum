@@ -1,0 +1,35 @@
+<section class="pg-phone-page pg-m-page d-md-none" data-pg-mobile-notifications>
+  <h1 class="pg-phone-title">Notifiche</h1>
+  <div class="pg-m-title-row">
+    <p class="pg-m-muted mb-0" role="status" data-pg-notification-count>{% if non_lette %}{{ non_lette }} da leggere{% else %}Tutte lette{% endif %}</p>
+    {% if non_lette %}<form method="post" action="{% url 'segna_tutte_notifiche_lette' %}" data-pg-mark-notification="all">{% csrf_token %}<button type="submit" class="pg-m-link">Segna tutte come lette</button></form>{% endif %}
+  </div>
+  <div class="pg-m-rows">
+    {% if notifiche %}
+      {% regroup notifiche by data_creazione|date:"d/m/Y" as notification_days %}
+      {% for day in notification_days %}
+        <h2 class="pg-m-label">{{ day.grouper }}</h2>
+        {% for note in day.list %}
+          <div class="pg-m-row pg-m-notice{% if not note.letta %} pg-m-unread{% endif %}" data-pg-notification-row>
+            <span class="pg-m-avatar pg-m-square" aria-hidden="true"><i class="far fa-bell"></i></span>
+            <div class="pg-m-row-copy">
+              {% if note.url_azione %}<a class="pg-m-note-title" href="{% url 'notifica_click_redirect' note.id %}">{{ note.titolo }}</a>{% else %}<strong>{{ note.titolo }}</strong>{% endif %}
+              <small>{{ note.messaggio }}</small>
+            </div>
+            <div class="pg-m-row-meta">
+              <time datetime="{{ note.data_creazione|date:'c' }}">{{ note.data_creazione|date:"H:i" }}</time>
+              {% if not note.letta %}
+              <form method="post" action="{% url 'segna_notifica_letta' note.id %}" data-pg-mark-notification="one">
+                {% csrf_token %}<button class="pg-m-dot-button" type="submit" aria-label="Segna come letta: {{ note.titolo }}"><span aria-hidden="true"></span></button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% endfor %}
+    {% else %}
+      <p class="pg-phone-empty">Non hai ancora ricevuto notifiche.</p>
+    {% endif %}
+  </div>
+  <p class="pg-m-muted" role="alert" data-pg-notification-error hidden></p>
+</section>

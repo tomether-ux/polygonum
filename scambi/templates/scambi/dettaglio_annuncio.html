@@ -2,6 +2,7 @@
 
 {% block title %}{{ annuncio.titolo }} - Polygonum{% endblock %}
 
+{% block mobile_page %} pg-mpage-ad-detail{% endblock %}
 {% block content %}
 <div class="container py-5">
     <div class="row">
@@ -19,7 +20,7 @@
 
     <div class="row">
         <!-- Immagine -->
-        <div class="col-lg-6 mb-4">
+        <div class="col-lg-6 mb-4 pg-m-ad-photo">
                 <div class="position-relative bg-light rounded-3">
                     {% comment %}Gestione immagine con moderazione{% endcomment %}
                     {% if annuncio.immagine and annuncio.moderation_status == 'pending' %}
@@ -108,7 +109,7 @@
         <!-- Dettagli -->
         <div class="col-lg-6">
             <div class="card border-0 shadow-sm h-100">
-                <div class="card-body p-4">
+                <div class="card-body p-4 pg-m-ad-content">
                     <!-- Titolo -->
                     <h1 class="display-6 text-polygonum-primary mb-4">{{ annuncio.titolo }}</h1>
 
@@ -242,7 +243,7 @@
                     {% endif %}
 
                     <!-- User Info -->
-                    <div class="mb-4">
+                    <div class="mb-4 pg-m-ad-seller">
                         <h6 class="text-polygonum-primary mb-3">
                             <i class="fas fa-user me-2"></i>Pubblicato da
                         </h6>
@@ -265,7 +266,7 @@
                     </div>
 
                     <!-- Actions -->
-                    <div class="d-grid gap-2">
+                    <div class="d-grid gap-2 pg-m-ad-actions">
                         {% if user.is_authenticated and user == annuncio.utente %}
                             <!-- Pulsanti per il proprietario dell'annuncio -->
                             {% if annuncio.puo_essere_modificato %}

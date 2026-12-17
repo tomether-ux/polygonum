@@ -1,0 +1,48 @@
+<section class="pg-phone-page pg-m-page d-md-none">
+  <h1 class="pg-phone-title">Ricerca avanzata</h1>
+  <form method="get" action="{% url 'ricerca_annunci' %}" class="pg-m-page">
+    <div class="pg-m-search-row">
+      <label class="visually-hidden" for="{{ form.q.id_for_label }}">Cerca annunci</label>{{ form.q }}
+      <button type="submit" class="btn btn-primary">Cerca</button>
+    </div>
+    <details class="pg-m-card pg-m-collapsible"{% if form.errors %} open{% endif %}>
+      <summary>Filtri avanzati{% if phone_filters_count %}<span class="pg-m-state">{{ phone_filters_count }}</span>{% endif %}<i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+      <div class="pg-m-pad pg-m-page">
+        {% if form.errors %}<div class="alert alert-danger" role="alert">{{ form.errors }}</div>{% endif %}
+        <fieldset class="pg-m-page">
+          <legend class="pg-m-h2">Annuncio</legend>
+          <div class="pg-m-field">{{ form.tipo.label_tag }}{{ form.tipo }}</div>
+          <div class="pg-m-field">{{ form.categoria.label_tag }}{{ form.categoria }}</div>
+          <div class="pg-m-field">{{ form.condizione.label_tag }}{{ form.condizione }}</div>
+          <div class="pg-m-field"><label for="{{ form.fascia_prezzo.id_for_label }}">Fascia di valore</label>{{ form.fascia_prezzo }}</div>
+          <div class="pg-m-field"><label for="{{ form.spedizione.id_for_label }}">Modalità di scambio</label>{{ form.spedizione }}</div>
+        </fieldset>
+        <fieldset class="pg-m-page">
+          <legend class="pg-m-h2">Zona</legend>
+          <div class="pg-m-fields-pair">
+            <div class="pg-m-field">{{ form.citta.label_tag }}{{ form.citta }}</div>
+            <div class="pg-m-field">{{ form.regione.label_tag }}{{ form.regione }}</div>
+          </div>
+          <div class="pg-m-field"><label for="{{ form.distanza_max.id_for_label }}">Distanza massima (km)</label>{{ form.distanza_max }}
+          <small class="pg-m-muted">{% if user.is_authenticated %}Distanza indicativa dalla provincia del tuo profilo.{% else %}Accedi per filtrare per distanza dal tuo profilo.{% endif %}</small></div>
+        </fieldset>
+        <div class="pg-m-actions"><a class="btn btn-outline-secondary" href="{% url 'ricerca_annunci' %}">Azzera filtri</a><button type="submit" class="btn btn-primary">Mostra risultati</button></div>
+      </div>
+    </details>
+    <div class="pg-m-title-row">
+      <h2 class="pg-m-h2">{{ total_risultati }} risultat{{ total_risultati|pluralize:"o,i" }}</h2>
+      <div class="pg-m-sort">{{ form.ordinamento.label_tag }}{{ form.ordinamento }}</div>
+    </div>
+  </form>
+  <div class="pg-phone-ad-grid">
+    {% for annuncio in annunci %}{% include 'scambi/partials/mobile_ad_card.html' with manage=False %}
+    {% empty %}<p class="pg-phone-empty">Nessun annuncio trovato. Prova a cambiare le parole chiave o a rimuovere un filtro.</p>{% endfor %}
+  </div>
+  {% if page_obj.has_other_pages %}
+  <nav class="pg-m-title-row" aria-label="Pagine risultati">
+    {% if page_obj.has_previous %}<a class="pg-m-link" href="?{{ phone_search_query }}page={{ page_obj.previous_page_number }}">Precedente</a>{% endif %}
+    <span>Pagina {{ page_obj.number }} di {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="pg-m-link" href="?{{ phone_search_query }}page={{ page_obj.next_page_number }}">Successiva</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>

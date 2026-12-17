@@ -1,0 +1,13 @@
+<table class="pg-m-exchange" aria-label="Ordine dello scambio">
+  <colgroup><col class="pg-m-exchange-who"><col><col></colgroup>
+  <thead><tr><th scope="col">Chi</th><th scope="col">Riceve</th><th scope="col">Offre</th></tr></thead>
+  <tbody>
+    {% for row in rows %}
+    <tr{% if row.user == user %} class="pg-m-your-row"{% endif %}>
+      <th scope="row">{% if row.user == user %}Tu{% elif row.user.username %}<a href="{% url 'profilo_utente' row.user.username %}">{{ row.user.username }}</a>{% else %}—{% endif %}</th>
+      <td>{% include 'scambi/partials/mobile_chain_item.html' with ad=row.received_ad %}</td>
+      <td>{% include 'scambi/partials/mobile_chain_item.html' with ad=row.offered_ad %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="3">I dettagli degli scambi non sono disponibili.</td></tr>{% endfor %}
+  </tbody>
+</table>

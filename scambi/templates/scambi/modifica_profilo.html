@@ -2,12 +2,14 @@
 
 {% block title %}Modifica Profilo - Sito di Scambi{% endblock %}
 
+{% block mobile_page %} pg-mpage-form pg-mpage-profile-edit{% endblock %}
 {% block content %}
+<h1 class="d-md-none pa-mobile-only-title">Modifica profilo</h1>
 <div class="container mt-4">
     <div class="row justify-content-center">
         <div class="col-md-8">
             <div class="card">
-                <div class="card-header bg-primary text-white">
+                <div class="card-header bg-primary text-white pg-desktop-copy">
                     <h4 class="mb-0">
                         <i class="fas fa-user-edit me-2"></i>Modifica il tuo Profilo
                     </h4>
@@ -18,18 +20,19 @@
 
                         <!-- Informazioni Account -->
                         <div class="mb-4">
-                            <h5 class="border-bottom pb-2">
+                            <h5 class="border-bottom pb-2 pg-desktop-copy">
                                 <i class="fas fa-user me-2"></i>Informazioni Account
                             </h5>
+                            <h2 class="d-md-none pg-m-h2 mb-2">Account</h2>
                             <div class="row">
                                 <div class="col-md-6">
-                                    <label class="form-label">Username</label>
-                                    <input type="text" class="form-control" value="{{ user.username }}" readonly>
+                                    <label class="form-label" for="edit-profile-username">Username</label>
+                                    <input type="text" id="edit-profile-username" class="form-control" value="{{ user.username }}" readonly>
                                     <small class="text-muted">Il username non può essere modificato</small>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Email</label>
-                                    <input type="email" class="form-control" value="{{ user.email }}" readonly>
+                                    <label class="form-label" for="edit-profile-email">Email</label>
+                                    <input type="email" id="edit-profile-email" class="form-control" value="{{ user.email }}" readonly>
                                     {% if profilo.email_verified %}
                                         <small class="text-success">
                                             <i class="fas fa-check-circle"></i> Email verificata

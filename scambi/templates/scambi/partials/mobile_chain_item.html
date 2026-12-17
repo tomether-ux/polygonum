@@ -1,0 +1,1 @@
+{% if ad.id %}<a href="{% url 'dettaglio_annuncio' ad.id %}">{{ ad.titolo|default:ad.categoria.nome }}</a>{% else %}<span>—</span>{% endif %}

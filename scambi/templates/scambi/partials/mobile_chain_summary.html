@@ -1,4 +1,5 @@
 <div class="pg-phone-chain-summary d-md-none">
+    {% if community_phone %}<p class="pg-m-community-kind"><strong>{% include 'scambi/partials/mobile_chain_kind.html' with size=catena.utenti|length %}</strong> · {{ catena.utenti|length }} partecipanti</p>{% endif %}
     {% with io=catena.utenti|first mittente=catena.utenti|last %}
     <dl class="pg-phone-chain-pair">
         {% if io.offerta %}

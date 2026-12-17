@@ -1199,7 +1199,7 @@ def catene_community(request):
     )
     from .models import CalcoloMetadata, RispostaProposta
 
-    cache_key = f'community_sections_bands_v2_{request.user.id}'
+    cache_key = f'community_sections_bands_v3_{request.user.id}'
     ts_key = f'community_updated_{request.user.id}'
     version_key = f'community_cycle_version_{request.user.id}'
     aggiorna = request.GET.get('aggiorna') == 'true'
@@ -1654,6 +1654,7 @@ def _clear_hidden_chain_cache(user_id):
 
     cache.delete_many([
         f'community_sections_{user_id}',
+        f'community_sections_bands_v3_{user_id}',
         f'community_updated_{user_id}',
         f'community_cycle_version_{user_id}',
     ])
@@ -1716,6 +1717,8 @@ def ripristina_catena(request, ciclo_id):
     # Viene rimosso soltanto il marcatore personale, mai il ciclo.
     nascosta.delete()
     _clear_hidden_chain_cache(request.user.id)
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({'success': True})
     messages.success(request, 'Catena ripristinata nei risultati.')
     return redirect('catene_nascoste')
 
@@ -1762,6 +1765,7 @@ def catene_nascoste(request):
         ]
 
         titoli = []
+        phone_offer = phone_receive = None
         titoli_visti = set()
         dettagli = ciclo.dettagli if isinstance(ciclo.dettagli, dict) else {}
         for scambio in dettagli.get('scambi', []):
@@ -1778,12 +1782,19 @@ def catene_nascoste(request):
                     if titolo and titolo not in titoli_visti:
                         titoli_visti.add(titolo)
                         titoli.append(titolo)
+                    if titolo and ruolo == 'offerto':
+                        if str(scambio.get('da_user')) == str(request.user.pk):
+                            phone_offer = phone_offer or titolo
+                        if str(scambio.get('a_user')) == str(request.user.pk):
+                            phone_receive = phone_receive or titolo
 
         catene_info.append({
             'nascosta': nascosta,
             'ciclo': ciclo,
             'nomi_utenti': nomi_utenti,
             'titoli': titoli[:8],
+            'phone_receive': phone_receive,
+            'phone_offer': phone_offer,
         })
 
     return render(request, 'scambi/catene_nascoste.html', {
@@ -3037,7 +3048,7 @@ def ricerca_annunci(request):
     annunci = Annuncio.objects.filter(
         attivo=True,
         pubblicato_at__gt=Annuncio.cutoff_scadenza(),
-    ).select_related('utente', 'categoria', 'utente__userprofile')
+    ).select_related('utente', 'categoria', 'utente__userprofile__provincia_obj')
 
     # Parametri di ricerca per il template
     ricerca_effettuata = False
@@ -3082,7 +3093,7 @@ def ricerca_annunci(request):
         regione = form.cleaned_data.get('regione')
         if regione:
             ricerca_effettuata = True
-            annunci = annunci.filter(utente__userprofile__regione__icontains=regione)
+            annunci = annunci.filter(utente__userprofile__provincia_obj__regione__icontains=regione)
 
         # Filtro per fascia di prezzo dichiarata nell'annuncio
         fascia_prezzo = form.cleaned_data.get('fascia_prezzo')
@@ -3103,26 +3114,17 @@ def ricerca_annunci(request):
 
         # Filtro per distanza massima
         distanza_max = form.cleaned_data.get('distanza_max')
-        if distanza_max and request.user.is_authenticated:
+        if distanza_max is not None and request.user.is_authenticated:
             ricerca_effettuata = True
-            try:
-                user_profile = UserProfile.objects.get(user=request.user)
-                if user_profile.citta_obj:
-                    # Filtra annunci entro la distanza specificata
-                    from .models import DistanzaCitta
-                    annunci_filtrati = []
-                    for annuncio in annunci:
-                        try:
-                            annuncio_profile = annuncio.utente.userprofile
-                            if annuncio_profile.citta_obj:
-                                distanza = DistanzaCitta.get_distanza(user_profile.citta_obj, annuncio_profile.citta_obj)
-                                if distanza is not None and distanza <= distanza_max:
-                                    annunci_filtrati.append(annuncio.id)
-                        except UserProfile.DoesNotExist:
-                            pass
-                    annunci = annunci.filter(id__in=annunci_filtrati)
-            except UserProfile.DoesNotExist:
-                pass
+            from .models import Provincia
+            user_profile = UserProfile.objects.select_related('provincia_obj').filter(user=request.user).first()
+            if user_profile and user_profile.provincia_obj_id:
+                province_vicine = [
+                    provincia.pk
+                    for provincia in Provincia.objects.all()
+                    if user_profile.get_distanza_km(UserProfile(provincia_obj=provincia)) <= distanza_max
+                ]
+                annunci = annunci.filter(utente__userprofile__provincia_obj_id__in=province_vicine)
 
         # Ordinamento
         ordinamento = form.cleaned_data.get('ordinamento', '-pubblicato_at')
@@ -3130,7 +3132,7 @@ def ricerca_annunci(request):
             annunci = annunci.order_by(ordinamento)
 
     # Se non è stata effettuata nessuna ricerca, mostra gli annunci più recenti
-    if not ricerca_effettuata:
+    if not ricerca_effettuata and not (form.is_valid() and form.cleaned_data.get('ordinamento')):
         annunci = annunci.order_by('-pubblicato_at')
 
     # Paginazione
@@ -3138,9 +3140,27 @@ def ricerca_annunci(request):
     paginator = Paginator(annunci, 12)  # 12 annunci per pagina
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
+    phone_form = RicercaAvanzataForm(request.GET or None, auto_id='pg_mobile_%s')
+    phone_form.fields['q'].widget.attrs.update(placeholder='Oggetto o marca')
+    phone_form.fields['distanza_max'].widget.attrs.update(step='1')
+    phone_form.fields['ordinamento'].widget.attrs['data-pg-search-sort'] = 'true'
+    phone_form.fields['fascia_prezzo'].choices = [
+        ('', 'Tutte le fasce'),
+        ('Fasce attuali', [(code, label) for code, label, _interval in BANDS]),
+        ('Fasce precedenti', [(code, label) for code, label in Annuncio.FASCIA_PREZZO_CHOICES if not code.startswith('v')]),
+    ]
+    filters_count = sum(bool(request.GET.get(key, '').strip()) for key in (
+        'tipo', 'categoria', 'condizione', 'fascia_prezzo', 'spedizione', 'citta', 'regione', 'distanza_max',
+    ))
+    search_query = request.GET.copy()
+    search_query.pop('page', None)
+    search_query = search_query.urlencode()
 
     context = {
         'form': form,
+        'phone_form': phone_form,
+        'phone_filters_count': filters_count,
+        'phone_search_query': f'{search_query}&' if search_query else '',
         'annunci': page_obj,
         'ricerca_effettuata': ricerca_effettuata,
         'query_originale': query_originale,
@@ -3194,8 +3214,18 @@ def lista_messaggi(request):
             request.user,
         )
 
+        from django.db.models import Count
+        non_letti = dict(
+            Messaggio.objects.filter(conversazione_id__in=[chat.pk for chat in conversazioni])
+            .exclude(mittente=request.user).exclude(letto_da=request.user).order_by()
+            .values('conversazione_id').annotate(totale=Count('pk'))
+            .values_list('conversazione_id', 'totale')
+        )
+        for chat in conversazioni:
+            chat.phone_unread = non_letti.get(chat.pk, 0)
         context = {
             'conversazioni': conversazioni,
+            'unread_conversations': len(non_letti),
         }
         return render(request, 'scambi/lista_messaggi.html', context)
 
@@ -3291,10 +3321,18 @@ def chat_conversazione(request, conversazione_id):
 
     # Carica messaggi
     messaggi = conversazione.messaggi.select_related('mittente').prefetch_related('letto_da').order_by('data_invio')
+    phone_message_subject = ''
+    if conversazione.tipo == 'privata':
+        reference = conversazione.messaggi.filter(
+            contenuto__startswith="Riguardo all'annuncio '"
+        ).order_by('-data_invio').values_list('contenuto', flat=True).first()
+        if reference:
+            phone_message_subject = reference.removeprefix("Riguardo all'annuncio '").partition("':\n\n")[0][:100]
 
     context = {
         'conversazione': conversazione,
         'conversation_display': conversation_display,
+        'phone_message_subject': phone_message_subject,
         'messaggi': messaggi,
         'altri_utenti': conversazione.get_altri_utenti(request.user),
     }
@@ -3416,18 +3454,67 @@ def attiva_catena(request, catena_id):
 @login_required
 def dettaglio_catena(request, catena_id):
     """Vista per visualizzare i dettagli di una catena di scambio"""
-    catena = get_object_or_404(CatenaScambio, catena_id=catena_id, partecipanti=request.user)
+    catena = CatenaScambio.objects.filter(catena_id=catena_id, partecipanti=request.user).first()
+    if catena is None:
+        if not (catena_id.isascii() and catena_id.isdigit() and len(catena_id) < 19):
+            raise Http404
+        chat = Conversazione.objects.filter(
+            tipo='gruppo', attiva=True, utenti=request.user,
+            catena_scambio_id=catena_id, nome=f'Catena di scambio #{catena_id}',
+        ).order_by('pk').first()
+        if chat is None:
+            raise Http404
+        ciclo = get_object_or_404(CicloScambio, pk=int(catena_id))
+        if not isinstance(ciclo.users, list) or request.user.pk not in ciclo.users:
+            raise Http404
+        proposta = PropostaCatena.objects.filter(
+            ciclo=ciclo, stato__in=['tutti_interessati', 'completata'],
+        ).order_by('-data_creazione').first()
+        if proposta is None:
+            raise Http404
+        exchanges = proposal_exchange_rows(proposta) or []
+        incoming = {row['receiver'].pk: row['giving_ad'] for row in exchanges}
+        rows = _phone_chain_order([
+            {'user': row['giver'], 'offered_ad': row['giving_ad'], 'received_ad': incoming.get(row['giver'].pk)}
+            for row in exchanges
+        ], request.user.pk)
+        return render(request, 'scambi/cycle_detail.html', {
+            'standalone_chain': True,
+            'phone_chain_rows': rows,
+            'phone_me': next((row for row in rows if row['user'] == request.user), None),
+            'phone_receiver': next((row['receiver'] for row in exchanges if row['giver'] == request.user), None),
+            'phone_chain_size': ciclo.lunghezza,
+            'phone_chain_status': 'Conclusa' if proposta.stato == 'completata' else 'In corso',
+            'phone_chat_id': chat.pk,
+            'phone_created': proposta.data_creazione,
+            'phone_activator': proposta.iniziatore,
+        })
 
     # Ottieni le partecipazioni per mostrare i dettagli degli scambi
     partecipazioni = catena.partecipazionescambio_set.select_related(
-        'utente', 'annuncio_da_dare', 'annuncio_da_ricevere'
+        'utente', 'annuncio_da_dare__categoria', 'annuncio_da_dare__utente',
+        'annuncio_da_ricevere__categoria', 'annuncio_da_ricevere__utente',
     ).all()
+    rows = [
+        {'user': part.utente, 'offered_ad': part.annuncio_da_dare, 'received_ad': part.annuncio_da_ricevere}
+        for part in partecipazioni
+    ]
+    phone_rows = _phone_chain_order(rows, request.user.pk)
 
     context = {
         'catena': catena,
         'partecipazioni': partecipazioni,
         'e_attivatore': catena.utente_attivatore == request.user,
         'puo_attivare': catena.stato == 'proposta',
+        'phone_chain_rows': phone_rows,
+        'phone_me': next((row for row in phone_rows if row['user'] == request.user), None),
+        'phone_receiver': phone_rows[1]['user'] if len(phone_rows) > 1 and phone_rows[0]['user'] == request.user else None,
+        'phone_chain_size': len(phone_rows),
+        'phone_chain_status': {'attiva': 'In corso', 'completata': 'Conclusa'}.get(catena.stato, catena.get_stato_display()),
+        'phone_chat_id': catena.conversazione_id if catena.stato in ('attiva', 'completata') else None,
+        'phone_created': catena.data_creazione,
+        'phone_activated': catena.data_attivazione,
+        'phone_activator': catena.utente_attivatore,
     }
 
     return render(request, 'scambi/dettaglio_catena.html', context)
@@ -4109,6 +4196,25 @@ def stato_proposta_catena(request, ciclo_id):
         }, status=500)
 
 
+def _phone_chain_order(rows, user_id):
+    """Keep the viewer first, then follow each offered object to its receiver."""
+    remaining = list(rows)
+    start = next((row for row in remaining if row['user'].pk == user_id), None)
+    if start is None:
+        return remaining
+    remaining.remove(start)
+    ordered = [start]
+    while remaining:
+        offered = ordered[-1]['offered_ad']
+        incoming = next(
+            (row for row in remaining if offered and row['received_ad'] and row['received_ad'].pk == offered.pk),
+            remaining[0],
+        )
+        ordered.append(incoming)
+        remaining.remove(incoming)
+    return ordered
+
+
 @login_required
 def mie_proposte_catene(request):
     """
@@ -4120,6 +4226,23 @@ def mie_proposte_catene(request):
         utente=request.user,
         risposta__in=['interessato', 'in_attesa']
     ).select_related('proposta', 'proposta__ciclo', 'proposta__iniziatore')
+    mie_risposte = list(mie_risposte)
+    chat_ids = {}
+    for chat_id, cycle_id in Conversazione.objects.filter(
+        utenti=request.user, tipo='gruppo', attiva=True,
+        catena_scambio_id__in={str(row.proposta.ciclo_id) for row in mie_risposte},
+    ).order_by('pk').values_list('pk', 'catena_scambio_id'):
+        chat_ids.setdefault(cycle_id, chat_id)
+    from .models import ConfermaCompletamento
+    from django.db.models import Count
+    confirmations = {
+        row['proposta_id']: (row['total'], bool(row['mine']))
+        for row in ConfermaCompletamento.objects.filter(
+            proposta_id__in={row.proposta_id for row in mie_risposte},
+        ).values('proposta_id').annotate(
+            total=Count('pk'), mine=Count('pk', filter=Q(utente=request.user))
+        )
+    }
 
     # Raggruppa per proposta/ciclo
     catene_info = []
@@ -4132,7 +4255,8 @@ def mie_proposte_catene(request):
             continue
 
         # Salta proposte scadute
-        if proposta.is_scaduta():
+        scaduta = bool(proposta.data_scadenza and proposta.is_scaduta())
+        if scaduta and proposta.stato not in ('tutti_interessati', 'completata'):
             continue
 
         # Calcola stato avanzamento
@@ -4220,11 +4344,21 @@ def mie_proposte_catene(request):
                 'requested_ad': exchange_value(incoming, 'receiving_ad'),
             })
 
+        phone_state = {'completata': 'closed', 'tutti_interessati': 'active', 'confermata': 'active'}.get(proposta.stato, 'pending')
+        phone_confirmations, phone_confirmed = confirmations.get(proposta.id, (0, False))
         catene_info.append({
             'proposta': proposta,
             'ciclo': ciclo,
             'exchanges': exchanges,
             'participant_rows': participant_rows,
+            'phone_rows': _phone_chain_order(participant_rows, request.user.pk),
+            'phone_me': next((row for row in participant_rows if row['user'] == request.user), None),
+            'phone_state': phone_state,
+            'phone_state_label': {'closed': 'Conclusa', 'active': 'In corso', 'pending': 'In attesa'}[phone_state],
+            'phone_chat_id': chat_ids.get(str(ciclo.id)),
+            'phone_confirmations': phone_confirmations,
+            'phone_confirmed': phone_confirmed,
+            'phone_history_only': scaduta,
             'mia_risposta': risposta.risposta,
             'count_interessati': count_interessati,
             'count_totale': count_totale,
@@ -4237,6 +4371,8 @@ def mie_proposte_catene(request):
 
     # Ordina per stato (tutti_interessati, in_attesa, altro) e poi per data creazione
     catene_info.sort(key=lambda x: (x['stato_ordinamento'], -x['proposta'].data_creazione.timestamp()))
+    phone_catene_info = catene_info
+    catene_info = [row for row in phone_catene_info if not row['phone_history_only']]
 
     # Raggruppa per numero di partecipanti (per il layout con poligoni)
     catene_2 = [c for c in catene_info if c['count_totale'] == 2]
@@ -4247,6 +4383,7 @@ def mie_proposte_catene(request):
 
     context = {
         'catene_info': catene_info,
+        'phone_catene_info': phone_catene_info,
         'catene_2': catene_2,
         'catene_3': catene_3,
         'catene_4': catene_4,

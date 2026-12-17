@@ -9,8 +9,9 @@
 {% endblock %}
 
 {% block content %}
+{% include 'scambi/partials/mobile_advanced_search.html' with form=phone_form %}
 <!-- Header Section -->
-<section class="bg-white py-4 shadow-sm">
+<section class="bg-white py-4 shadow-sm pg-desktop-copy">
     <div class="container">
         <div class="row">
             <div class="col-12 text-center">
@@ -38,7 +39,7 @@
 </section>
 
 <!-- Search Form and Results -->
-<section class="py-5">
+<section class="py-5 pg-desktop-copy">
     <div class="container">
         <div class="row">
             <!-- Filtri di ricerca (sidebar) -->

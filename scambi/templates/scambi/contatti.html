@@ -2,8 +2,10 @@
 
 {% block title %}Contatti - Polygonum{% endblock %}
 
+{% block mobile_page %} pg-mpage-contacts{% endblock %}
 {% block content %}
-<div class="container py-5">
+{% include 'scambi/partials/mobile_info_contacts.html' %}
+<div class="pg-desktop-copy container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-8">
             <h1 class="display-4 text-polygonum-primary mb-4">Contatti</h1>

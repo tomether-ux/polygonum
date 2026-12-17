@@ -17,6 +17,7 @@
     <link href="{% static 'css/polygonum.css' %}" rel="stylesheet">
     <link href="{% static 'css/polygonum-redesign.css' %}?v=20261122b" rel="stylesheet">
     <link href="{% static 'css/polygonum-mobile.css' %}?v=20261211" rel="stylesheet" media="(max-width: 767.98px)">
+    <link href="{% static 'css/polygonum-mobile-pages.css' %}?v=20261217" rel="stylesheet" media="(max-width: 767.98px)">
     {% block extra_css %}{% endblock %}
 
     <style>
@@ -510,7 +511,7 @@
     </nav>
     </div><!-- /.app-sticky-header -->
 
-    <main class="container my-4 polygonum-main">
+    <main class="container my-4 polygonum-main{% block mobile_page %}{% endblock %}">
         {% if messages %}
             {% for message in messages %}
                 <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
@@ -656,6 +657,7 @@
     </script>
 
     {% if user.is_authenticated %}{% include 'scambi/partials/chain_save_script.html' %}{% endif %}
+    <script defer src="{% static 'js/mobile-pages.js' %}?v=20261217"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

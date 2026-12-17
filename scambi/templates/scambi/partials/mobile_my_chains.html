@@ -1,0 +1,49 @@
+<section class="pg-phone-page pg-m-page d-md-none" data-pg-my-chains>
+  <h1 class="pg-phone-title">Le mie catene</h1>
+  <p class="pg-m-muted mb-0">Le catene a cui hai dato «Mi interessa».</p>
+  {% if catene_info %}
+    <div class="pg-m-title-row"><p class="pg-m-muted mb-0" data-pg-my-count role="status">{{ total_catene }} caten{{ total_catene|pluralize:"a,e" }}</p>
+      <select class="form-select pg-phone-select" data-pg-chain-status aria-label="Stato della catena">
+        <option value="">Tutti gli stati</option><option value="active">In corso</option>
+        <option value="pending">In attesa</option><option value="closed">Concluse</option>
+      </select>
+    </div>
+    {% for catena in catene_info %}
+      <details class="pg-m-card pg-m-collapsible" data-pg-my-status="{{ catena.phone_state }}"{% if forloop.first %} open{% endif %}>
+        <summary>
+          <div class="pg-m-title-row">
+            <span><strong>{% include 'scambi/partials/mobile_chain_kind.html' with size=catena.count_totale %}</strong><small> · {{ catena.count_totale }} partecipanti</small></span>
+            <span class="pg-m-state">{{ catena.phone_state_label }}</span>
+            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+          </div>
+          {% if catena.phone_me %}
+          <dl class="pg-m-pair pg-m-chain-preview">
+            <div><dt>Ricevi</dt><dd>{{ catena.phone_me.received_ad.titolo|default:"—" }}</dd></div>
+            <div><dt>Offri</dt><dd>{{ catena.phone_me.offered_ad.titolo|default:"—" }}</dd></div>
+          </dl>
+          {% endif %}
+        </summary>
+        {% include 'scambi/partials/mobile_chain_order.html' with rows=catena.phone_rows %}
+        <div class="pg-m-chain-footer">
+          {% if catena.phone_state == 'closed' %}<p>Scambio confermato da tutti</p>
+          {% elif catena.phone_state == 'active' %}<p>{{ catena.phone_confirmations }} su {{ catena.count_totale }} hanno confermato lo scambio</p>
+          {% else %}<p>{{ catena.count_interessati }} su {{ catena.count_totale }} interessati</p>{% endif %}
+          {% if catena.phone_chat_id %}
+          <div class="pg-m-actions">
+            <a class="btn btn-outline-primary" href="{% url 'chat_conversazione' catena.phone_chat_id %}">Apri chat</a>
+            {% if catena.phone_state == 'active' and not catena.phone_confirmed %}
+              <form method="post" action="{% url 'conferma_completamento_catena' catena.ciclo.id %}">{% csrf_token %}<button type="submit" class="btn btn-primary">Conferma scambio</button></form>
+            {% elif catena.phone_state == 'closed' %}
+              <a class="btn btn-primary" href="{% url 'chat_conversazione' catena.phone_chat_id %}#valutazioni-scambio">Lascia feedback</a>
+            {% endif %}
+          </div>
+          <a class="pg-m-link" href="{% url 'dettaglio_catena' catena.ciclo.id %}">Dettaglio catena</a>
+          {% endif %}
+        </div>
+      </details>
+    {% endfor %}
+    <p class="pg-phone-empty" data-pg-my-empty hidden>Nessuna catena con questo stato.</p>
+  {% else %}
+    <p class="pg-phone-empty">Non segui ancora catene. <a href="{% url 'catene_scambio' %}">Esplora catene</a></p>
+  {% endif %}
+</section>

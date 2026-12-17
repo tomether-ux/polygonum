@@ -1,0 +1,29 @@
+<section class="pg-phone-page pg-m-page{% if not standalone_chain %} d-md-none{% endif %}">
+  <a href="{% url 'mie_proposte_catene' %}" class="pg-m-link"><i class="fas fa-chevron-left me-1" aria-hidden="true"></i>Le mie catene</a>
+  <h1 class="pg-phone-title">Dettaglio catena</h1>
+  <div class="pg-m-title-row">
+    <span><strong>{% include 'scambi/partials/mobile_chain_kind.html' with size=phone_chain_size %}</strong> · {{ phone_chain_size }} partecipanti</span>
+    <span class="pg-m-state">{{ phone_chain_status }}</span>
+  </div>
+  {% if phone_me %}
+  <dl class="pg-m-pair pg-m-card">
+    <div><dt>Ricevi</dt><dd>{% include 'scambi/partials/mobile_chain_item.html' with ad=phone_me.received_ad %}</dd>{% if phone_me.received_ad.utente_id %}<dd class="pg-m-muted">Da {{ phone_me.received_ad.utente.username }}</dd>{% endif %}</div>
+    <div><dt>Offri</dt><dd>{% include 'scambi/partials/mobile_chain_item.html' with ad=phone_me.offered_ad %}</dd>{% if phone_receiver %}<dd class="pg-m-muted">A {{ phone_receiver.username }}</dd>{% endif %}</div>
+  </dl>
+  {% endif %}
+  <h2 class="pg-m-h2">Ordine dello scambio</h2>
+  <div class="pg-m-card">{% include 'scambi/partials/mobile_chain_order.html' with rows=phone_chain_rows %}</div>
+  {% if phone_chat_id %}
+    <a href="{% url 'chat_conversazione' phone_chat_id %}" class="btn btn-primary"><i class="far fa-comment me-1" aria-hidden="true"></i>Apri chat di gruppo</a>
+  {% elif puo_attivare %}
+    <button class="btn btn-primary" type="button" data-pg-activate-id="{{ catena.catena_id }}" data-pg-activate-name="{{ catena.nome }}">Attiva catena</button>
+  {% endif %}
+  <details class="pg-m-card pg-m-collapsible">
+    <summary>Informazioni sulla catena <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+    <dl class="pg-m-pad mb-0">
+      <dt>Creata il</dt><dd>{{ phone_created|date:"d/m/Y" }}</dd>
+      {% if phone_activated %}<dt>Attivata il</dt><dd>{{ phone_activated|date:"d/m/Y" }}</dd>{% endif %}
+      {% if phone_activator %}<dt>Attivata da</dt><dd>{{ phone_activator.username }}</dd>{% endif %}
+    </dl>
+  </details>
+</section>

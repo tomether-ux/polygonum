@@ -3,6 +3,7 @@
 
 {% block title %}Community - Catene per categoria - Polygonum{% endblock %}
 
+{% block mobile_page %} pg-mpage-community{% endblock %}
 {% block content %}
 <meta name="polygonum-csrf-token" content="{{ csrf_token }}">
 <!-- CSS condiviso delle card catena -->
@@ -29,6 +30,7 @@
             qui trovi solo le catene tra oggetti della <strong>stessa categoria</strong> dei tuoi annunci.
         </p>
 
+        <div class="pg-m-community-categories d-md-none" aria-label="Categorie community" data-pg-community-tabs hidden></div>
         {{ sections_html|safe }}
     </div>
 </div>

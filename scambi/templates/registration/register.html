@@ -2,11 +2,14 @@
 
 {% block title %}Registrazione - Polygonum{% endblock %}
 
+{% block mobile_page %} pg-mpage-form pg-mpage-auth pg-mpage-register{% endblock %}
 {% block content %}
+<h1 class="d-md-none pa-mobile-only-title">Registrati</h1>
+<p class="d-md-none pg-m-muted">Crea il tuo account per iniziare a scambiare.</p>
 <div class="row justify-content-center">
     <div class="col-md-6">
         <div class="card">
-            <div class="card-header">
+            <div class="card-header pg-desktop-copy">
                 <h3>Registrati su Polygonum</h3>
             </div>
             <div class="card-body">
@@ -25,6 +28,7 @@
 
                 <form method="post" id="registration-form" style="position: relative;">
                     {% csrf_token %}
+                    <h2 class="pg-m-h2 mb-2 d-md-none">Account</h2>
 
                     <!-- Username -->
                     <div class="mb-3">
@@ -74,6 +78,7 @@
                         {% endif %}
                     </div>
 
+                    <h2 class="pg-m-h2 mb-2 d-md-none">Posizione geografica</h2>
                     <!-- Città -->
                     <div class="mb-3">
                         <label for="{{ form.citta.id_for_label }}" class="form-label">{{ form.citta.label }}</label>

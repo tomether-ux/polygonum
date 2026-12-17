@@ -16,13 +16,13 @@
     </div>
 {% else %}
     {% for sezione in sezioni %}
-    <div class="community-section mb-5">
+    <div class="community-section mb-5" data-pg-community-category="{{ sezione.categoria.nome }}">
         <h2 class="community-section-title">
             <span class="community-section-name">{{ sezione.categoria.nome }}</span>
             <span class="community-section-badge">{{ sezione.catene|length }} caten{{ sezione.catene|length|pluralize:"a,e" }}</span>
         </h2>
         {% for catena in sezione.catene %}
-            {% include "scambi/partials/chain_card.html" %}
+            {% include "scambi/partials/chain_card.html" with phone_chain=True community_phone=True %}
         {% endfor %}
     </div>
     {% endfor %}

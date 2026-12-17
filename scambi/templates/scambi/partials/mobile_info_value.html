@@ -1,0 +1,51 @@
+<div class="d-md-none pg-phone-page pg-m-info">
+  <div class="pg-info-heading">
+    <h1>Guida alle fasce di valore</h1>
+    <p>Negli annunci scegli una fascia, non un prezzo. La fascia ci aiuta a trovare scambi tra oggetti di valore simile.</p>
+  </div>
+  <section class="pg-info-bands" aria-labelledby="pg-info-bands-title">
+    <h2 id="pg-info-bands-title">Le 7 fasce</h2>
+    <div class="pg-info-table-shell">
+      <table aria-labelledby="pg-info-bands-title">
+        <thead>
+          <tr><th scope="col">Fascia</th><th scope="col">Valore indicativo</th></tr>
+        </thead>
+        <tbody>
+          {% for code, label, interval in fasce %}
+          <tr{% if code == 'v5' %} class="pg-info-matching"{% endif %}><th scope="row">{{ label }}</th><td>{{ interval }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pg-info-example" aria-labelledby="pg-info-example-title">
+    <h2 id="pg-info-example-title">Quando è «Alla pari»?</h2>
+    <p>Tutti gli oggetti che si scambiano devono condividere <strong>almeno una stessa fascia</strong>.</p>
+    <dl class="pg-info-example-items" aria-label="Esempio di scambio alla pari">
+      <div><dt>Offri</dt><dd><strong>Sintetizzatore</strong><span>Circa 550&nbsp;€</span></dd></div>
+      <div><dt>Ricevi</dt><dd><strong>Chitarra elettrica</strong><span>Circa 800&nbsp;€</span></dd></div>
+    </dl>
+    <div class="pg-info-result">
+      <span>Fascia in comune</span>
+      <strong>Medio-alta</strong>
+    </div>
+    <p>Lo scambio risulta alla pari perché entrambi gli oggetti ricadono nella fascia <strong>Medio-alta</strong>. Non significa che abbiano lo stesso valore: verifica condizioni, accessori ed eventuali conguagli prima di confermare.</p>
+  </section>
+
+  <section class="pg-info-more" aria-label="Altre informazioni sulle fasce">
+    <details>
+      <summary><span>Come stimare il valore</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+      <p>Confronta oggetti simili sul mercato dell’usato, considerando modello, condizioni, funzionamento e accessori. Il prezzo da nuovo e quello chiesto in un annuncio sono riferimenti: non dicono per quanto l’oggetto è stato davvero venduto.</p>
+    </details>
+    <details>
+      <summary><span>Se sei tra due fasce</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+      <p>Se il valore è vicino al confine, puoi aggiungere come seconda fascia solo quella subito sopra o subito sotto. Se nella catena ci sono oggetti alternativi, controlla che la fascia sia comune agli oggetti che scegliete davvero di scambiare.</p>
+    </details>
+    <details>
+      <summary><span>Foto e annunci già pubblicati</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+      <p>Per pubblicare o ripubblicare un annuncio Offro serve una foto. Per i Cerco è facoltativa: se manca, mostriamo l’icona della categoria. Le vecchie fasce restano invariate finché non ne scegli una nuova.</p>
+    </details>
+  </section>
+  <a class="pg-info-publish" href="{% url 'crea_annuncio' %}">Pubblica un annuncio</a>
+</div>

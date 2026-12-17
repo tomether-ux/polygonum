@@ -110,7 +110,7 @@
 	    <div class="chain-card-body"{% if phone_chain and not personalizzato and catena.id_ciclo %} id="chain-details-{{ catena.id_ciclo }}"{% endif %}>
 	        {% if phone_chain and not personalizzato and catena.id_ciclo %}
             <div class="pg-phone-chain-hide d-md-none">
-                <button type="button" class="btn btn-link" onclick="nascondiCatena({{ catena.id_ciclo }}, event)">Nascondi questa catena</button>
+                <button type="button" class="btn btn-link" data-hide-url="{% url 'nascondi_catena' catena.id_ciclo %}" onclick="nascondiCatena({{ catena.id_ciclo }}, event)">Nascondi questa catena</button>
             </div>
 	        {% endif %}
 	        <div class="active-chain-selection mb-3" hidden>

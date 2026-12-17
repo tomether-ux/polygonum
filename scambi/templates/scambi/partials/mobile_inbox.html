@@ -1,0 +1,25 @@
+{% load tz %}
+<section class="pg-phone-page pg-m-page d-md-none">
+  <header class="pg-m-title-row"><h1 class="pg-phone-title">Messaggi</h1><p class="pg-m-muted mb-0">{% if unread_conversations %}{{ unread_conversations }} chat da leggere{% else %}Nessuna chat da leggere{% endif %}</p></header>
+  <div class="pg-m-rows">
+    {% for chat in conversazioni %}
+    <a class="pg-m-row pg-m-thread{% if chat.phone_unread %} pg-m-unread{% endif %}" href="{% url 'chat_conversazione' chat.id %}">
+      <span class="pg-m-avatar" aria-hidden="true">{% if chat.tipo == 'gruppo' %}<i class="fas fa-users"></i>{% else %}{{ chat.display_name|slice:":1"|upper }}{% endif %}</span>
+      <span class="pg-m-row-copy">
+        <strong>{{ chat.display_name }}</strong>
+        {% if chat.display_exchange %}<small>{{ chat.display_exchange }}</small>{% endif %}
+        {% with last=chat.ultimo_messaggio_list.0 %}
+          {% if last %}<small>{% if last.mittente == user %}Tu: {% elif chat.tipo == 'gruppo' %}{{ last.mittente.username }}: {% endif %}{{ last.contenuto|truncatechars:80 }}</small>
+          {% else %}<small>Nessun messaggio ancora</small>{% endif %}
+        {% endwith %}
+      </span>
+      <span class="pg-m-row-meta">
+        {% if chat.ultimo_messaggio %}<time datetime="{{ chat.ultimo_messaggio|date:'c' }}">{{ chat.ultimo_messaggio|date:"d/m" }}<br>{{ chat.ultimo_messaggio|date:"H:i" }}</time>{% endif %}
+        {% if chat.phone_unread %}<span class="pg-m-unread-count"><span class="visually-hidden">Non letti: </span>{{ chat.phone_unread }}</span>{% endif %}
+      </span>
+    </a>
+    {% empty %}
+      <div class="pg-m-card pg-m-pad"><h2 class="pg-m-h2">Nessun messaggio</h2><p class="pg-m-muted mb-2">Apri un annuncio o il profilo di un utente per iniziare una conversazione.</p><a class="pg-m-link" href="{% url 'lista_annunci' %}">Esplora annunci</a></div>
+    {% endfor %}
+  </div>
+</section>

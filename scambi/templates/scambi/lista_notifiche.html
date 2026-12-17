@@ -3,8 +3,9 @@
 {% block title %}Le Mie Notifiche - Polygonum{% endblock %}
 
 {% block content %}
+{% include 'scambi/partials/mobile_notifications.html' %}
 <!-- Header Section -->
-<section class="bg-polygonum-secondary py-4">
+<section class="bg-polygonum-secondary py-4 pg-desktop-copy">
     <div class="container">
         <div class="row">
             <div class="col-12 text-center">
@@ -18,7 +19,7 @@
 </section>
 
 <!-- Content Section -->
-<section class="py-5">
+<section class="py-5 pg-desktop-copy">
     <div class="container">
         {% if notifiche %}
             <div class="row mb-4">
