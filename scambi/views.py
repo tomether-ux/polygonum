@@ -19,7 +19,9 @@ from django_ratelimit.exceptions import Ratelimited
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Q, Case, When, Value, IntegerField
-from .value_bands import BANDS, chain_is_equal
+from .value_bands import BANDS, chain_is_equal, order_by_value_band
+from .chain_display import phone_exchange_steps
+from .chain_preload import preload_chain_page
 from .ratelimit_utils import get_real_ip_for_ratelimit
 from .conversation_services import (
     decorate_conversations_for_user,
@@ -212,7 +214,9 @@ def lista_annunci(request):
         'titolo': 'titolo',
     }
     order = ordinamenti_validi.get(ordinamento, '-pubblicato_at')
-    if not (has_type_params or categoria_filtro or query or 'ordinamento' in request.GET):
+    if ordinamento in ('valore_asc', 'valore_desc'):
+        annunci = order_by_value_band(annunci, descending=ordinamento == 'valore_desc')
+    elif not (has_type_params or categoria_filtro or query or 'ordinamento' in request.GET):
         annunci = annunci.annotate(photo_priority=_photo_priority()).order_by('photo_priority', order)
     else:
         annunci = annunci.order_by(order)
@@ -627,6 +631,7 @@ def disattiva_annuncio(request, annuncio_id):
     messages.success(request, f'Annuncio "{annuncio.titolo}" disattivato con successo!')
     return redirect('profilo_utente', username=request.user.username)
 
+@preload_chain_page
 def catene_scambio(request):
     """
     Mostra le catene di scambio pre-calcolate dal job pianificato.
@@ -715,6 +720,23 @@ def catene_scambio(request):
     if catene_per_pagina not in {20, 50, 100}:
         catene_per_pagina = 50
 
+    quick_filters = {
+        'include_synonyms': request.GET.get('sinonimi') == '1',
+        'exact_only': request.GET.get('esatti') == '1',
+        'equal_only': request.GET.get('pari') == '1',
+    }
+    chain_filter_context = {
+        'chain_filters_server': True,
+        'chain_include_synonyms': quick_filters['include_synonyms'],
+        'chain_exact_matches': quick_filters['exact_only'],
+        'chain_equal_only': quick_filters['equal_only'],
+        'chain_filter_query': (
+            f"&sinonimi={int(quick_filters['include_synonyms'])}"
+            f"&esatti={int(quick_filters['exact_only'])}"
+            f"&pari={int(quick_filters['equal_only'])}"
+        ),
+    }
+
     # Se non richiesto caricamento E non c'è sessione, mostra pagina vuota con solo il bottone
     if not load_chains:
         # Passa annunci utente per il filtro JavaScript (anche se non ci sono catene)
@@ -742,6 +764,7 @@ def catene_scambio(request):
             'catene_per_pagina': catene_per_pagina,
             'empty_state': True,  # Flag per mostrare stato vuoto
             'cicli_interessati': set(),  # Set vuoto - nessuna catena
+            **chain_filter_context,
         })
 
     # SECURITY/STABILITY: questo ramo legacy resta temporaneamente nel file
@@ -1024,6 +1047,7 @@ def catene_scambio(request):
                         per_length_limit=(
                             20 if tipo_catena_selezionato is None else None
                         ),
+                        quick_filters=quick_filters,
                     )
                     pagina_catene = risultato['pagina']
                     totale_catene_disponibili = risultato[
@@ -1104,6 +1128,7 @@ def catene_scambio(request):
             catena['hash_catena'] = catena_hash
             # Converti la catena in JSON string per il template
             catena['json_data'] = json.dumps(catena, default=str)
+            catena['phone_exchange_steps'] = phone_exchange_steps(catena, request.user.id)
 
     # Passa annunci utente per filtro JavaScript
     miei_annunci = []
@@ -1175,10 +1200,12 @@ def catene_scambio(request):
         'highlight_ciclo_id': highlight_ciclo_id,  # ID ciclo da evidenziare (per link notifiche)
         'pagina_catene': pagina_catene,
         'from_session': has_session and not request.GET.get('load'),  # Flag per indicare caricamento da sessione
+        **chain_filter_context,
     })
 
 
 @login_required
+@preload_chain_page
 def catene_community(request):
     """
     Modalità "Community": mostra SOLO le catene mono-categoria (tutti gli annunci
@@ -1199,7 +1226,7 @@ def catene_community(request):
     )
     from .models import CalcoloMetadata, RispostaProposta
 
-    cache_key = f'community_sections_bands_v3_{request.user.id}'
+    cache_key = f'community_sections_bands_v4_{request.user.id}'
     ts_key = f'community_updated_{request.user.id}'
     version_key = f'community_cycle_version_{request.user.id}'
     aggiorna = request.GET.get('aggiorna') == 'true'
@@ -1275,6 +1302,7 @@ def catene_community(request):
             catena['is_favorita'] = catena_hash in hash_catene_preferite
             catena['hash_catena'] = catena_hash
             catena['json_data'] = _json.dumps(catena, default=str)
+            catena['phone_exchange_steps'] = phone_exchange_steps(catena, request.user.id)
 
             gruppo = gruppi.setdefault(categoria_obj.id, {'categoria': categoria_obj, 'catene': []})
             gruppo['catene'].append(catena)
@@ -1655,6 +1683,7 @@ def _clear_hidden_chain_cache(user_id):
     cache.delete_many([
         f'community_sections_{user_id}',
         f'community_sections_bands_v3_{user_id}',
+        f'community_sections_bands_v4_{user_id}',
         f'community_updated_{user_id}',
         f'community_cycle_version_{user_id}',
     ])
@@ -3128,7 +3157,9 @@ def ricerca_annunci(request):
 
         # Ordinamento
         ordinamento = form.cleaned_data.get('ordinamento', '-pubblicato_at')
-        if ordinamento:
+        if ordinamento in ('valore_asc', 'valore_desc'):
+            annunci = order_by_value_band(annunci, descending=ordinamento == 'valore_desc')
+        elif ordinamento:
             annunci = annunci.order_by(ordinamento)
 
     # Se non è stata effettuata nessuna ricerca, mostra gli annunci più recenti

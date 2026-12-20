@@ -18,6 +18,7 @@
     <link href="{% static 'css/polygonum-redesign.css' %}?v=20261122b" rel="stylesheet">
     <link href="{% static 'css/polygonum-mobile.css' %}?v=20261211" rel="stylesheet" media="(max-width: 767.98px)">
     <link href="{% static 'css/polygonum-mobile-pages.css' %}?v=20261217" rel="stylesheet" media="(max-width: 767.98px)">
+    <link href="{% static 'css/polygonum-refinements.css' %}?v=20261220" rel="stylesheet">
     {% block extra_css %}{% endblock %}
 
     <style>
@@ -75,7 +76,7 @@
             right: 20px;
             width: 50px;
             height: 50px;
-            background: linear-gradient(135deg, #4169E1 0%, #1E3A8A 100%);
+            background: var(--pg-blue);
             color: white;
             border: none;
             border-radius: 50%;
@@ -85,7 +86,7 @@
             visibility: hidden;
             transition: all 0.3s ease;
             z-index: 1000;
-            box-shadow: 0 4px 12px rgba(65, 105, 225, 0.4);
+            box-shadow: 0 5px 16px rgba(7, 93, 255, 0.3);
             display: none; /* nascosto su desktop */
         }
 
@@ -171,7 +172,7 @@
 
             <!-- Mobile Icons (Only on mobile between logo and hamburger) -->
             {% if user.is_authenticated %}
-            <div class="d-lg-none d-flex align-items-center ms-auto">
+            <div class="d-lg-none d-flex align-items-center ms-auto pg-mobile-nav-actions">
                 <!-- Notifiche Mobile -->
                 <div class="nav-item dropdown me-2">
                     <a class="nav-link position-relative" href="#" id="notificheDropdownMobile" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer; color: white;">
@@ -228,68 +229,10 @@
 
                 <!-- Profilo Mobile (Menu completo) -->
                 <div class="nav-item dropdown">
-                    <a class="nav-link" href="#" id="userDropdownMobile" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="color: white;">
-                        <i class="fas fa-user"></i>
+                    <a class="nav-link" href="#" id="userDropdownMobile" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Menù" aria-expanded="false" style="color: white;">
+                        <i class="fas fa-bars" aria-hidden="true"></i>
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end" style="min-width: 250px;">
-                        <!-- Barra di ricerca -->
-                        <li class="px-3 py-2">
-                            <form action="{% url 'ricerca_veloce' %}" method="get">
-                                <div class="input-group input-group-sm">
-                                    <input class="form-control" type="search" name="q" placeholder="Cerca annunci..." aria-label="Cerca">
-                                    <button class="btn btn-primary" type="submit">
-                                        <i class="fas fa-search"></i>
-                                    </button>
-                                </div>
-                            </form>
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-
-                        <!-- Crea Annuncio -->
-                        <li><a class="dropdown-item text-success fw-bold" href="{% url 'crea_annuncio' %}">
-                            <i class="fas fa-plus me-2"></i>Crea Annuncio
-                        </a></li>
-                        <li><hr class="dropdown-divider"></li>
-
-                        <!-- Link navigazione -->
-                        <li><a class="dropdown-item" href="{% url 'home' %}">
-                            <i class="fas fa-home me-2"></i>Home
-                        </a></li>
-                        <li><a class="dropdown-item" href="{% url 'lista_annunci' %}">
-                            <i class="fas fa-list me-2"></i>Annunci
-                        </a></li>
-                        <li><a class="dropdown-item" href="{% url 'catene_scambio' %}">
-                            <i class="fas fa-link me-2"></i>Catene
-                        </a></li>
-                        <li><hr class="dropdown-divider"></li>
-
-                        <!-- Profilo e preferenze -->
-                        <li><a class="dropdown-item" href="{% url 'profilo_utente' user.username %}">
-                            <i class="fas fa-user me-2"></i>Il Mio Profilo
-                        </a></li>
-                        <li><a class="dropdown-item" href="{% url 'miei_annunci' %}">
-                            <i class="fas fa-bullhorn me-2"></i>I Miei Annunci
-                        </a></li>
-                        <li><a class="dropdown-item" href="{% url 'lista_preferiti' %}">
-                            <i class="fas fa-heart me-2"></i>I Miei Preferiti
-                        </a></li>
-                        <li><a class="dropdown-item" href="{% url 'catene_nascoste' %}">
-                            <i class="fas fa-eye-slash me-2"></i>Catene nascoste
-                        </a></li>
-                        <li><a class="dropdown-item" href="{% url 'mie_proposte_catene' %}">
-                            <i class="fas fa-star me-2"></i>Le Mie Catene
-                        </a></li>
-                        <li><hr class="dropdown-divider"></li>
-
-                        <!-- Admin e Logout -->
-                        <li><a class="dropdown-item" href="/admin/">
-                            <i class="fas fa-cog me-2"></i>Admin
-                        </a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{% url 'logout' %}">
-                            <i class="fas fa-sign-out-alt me-2"></i>Logout
-                        </a></li>
-                    </ul>
+                    {% include 'scambi/partials/mobile_full_menu.html' %}
                 </div>
             </div>
             {% else %}
@@ -657,7 +600,7 @@
     </script>
 
     {% if user.is_authenticated %}{% include 'scambi/partials/chain_save_script.html' %}{% endif %}
-    <script defer src="{% static 'js/mobile-pages.js' %}?v=20261217"></script>
+    <script defer src="{% static 'js/mobile-pages.js' %}?v=20261220"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

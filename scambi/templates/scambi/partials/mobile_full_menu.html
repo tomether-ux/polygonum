@@ -1,0 +1,38 @@
+<ul class="dropdown-menu dropdown-menu-end pg-mobile-full-menu" aria-labelledby="userDropdownMobile">
+    <li>
+        <form class="pg-mobile-menu-search" method="get" action="{% url 'ricerca_veloce' %}">
+            <input type="search" class="form-control" name="q" placeholder="Cerca annunci…" aria-label="Cerca annunci" required>
+            <button type="submit" class="btn btn-primary" aria-label="Cerca"><i class="fas fa-search" aria-hidden="true"></i></button>
+        </form>
+    </li>
+    <li><a class="dropdown-item pg-mobile-menu-create" href="{% url 'crea_annuncio' %}"><i class="fas fa-plus" aria-hidden="true"></i>Crea annuncio</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="{% url 'home' %}"><i class="fas fa-home" aria-hidden="true"></i>Home</a></li>
+    <li><a class="dropdown-item" href="{% url 'lista_annunci' %}"><i class="fas fa-list" aria-hidden="true"></i>Annunci</a></li>
+    <li><a class="dropdown-item" href="{% url 'catene_scambio' %}"><i class="fas fa-exchange-alt" aria-hidden="true"></i>Catene</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li class="pg-mobile-menu-label">Area personale</li>
+    <li><a class="dropdown-item" href="{% url 'profilo_utente' user.username %}"><i class="far fa-user" aria-hidden="true"></i>Il mio profilo</a></li>
+    <li><a class="dropdown-item" href="{% url 'miei_annunci' %}"><i class="fas fa-bullhorn" aria-hidden="true"></i>I miei annunci</a></li>
+    <li><a class="dropdown-item" href="{% url 'lista_preferiti' %}"><i class="far fa-heart" aria-hidden="true"></i>I miei preferiti</a></li>
+    <li><a class="dropdown-item" href="{% url 'mie_proposte_catene' %}"><i class="fas fa-link" aria-hidden="true"></i>Le mie catene</a></li>
+    <li><a class="dropdown-item" href="{% url 'catene_nascoste' %}"><i class="far fa-eye-slash" aria-hidden="true"></i>Catene nascoste</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li>
+        <details class="pg-mobile-menu-submenu">
+            <summary><i class="fas fa-info-circle" aria-hidden="true"></i><span>Informazioni</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+            <a class="dropdown-item" href="{% url 'come_funziona' %}">Come funziona</a>
+            <a class="dropdown-item" href="{% url 'faq' %}">FAQ</a>
+            <a class="dropdown-item" href="{% url 'contatti' %}">Contatti</a>
+            <a class="dropdown-item" href="{% url 'regolamento' %}">Regole del sito</a>
+        </details>
+    </li>
+    <li>
+        <details class="pg-mobile-menu-submenu">
+            <summary><i class="fas fa-cog" aria-hidden="true"></i><span>Impostazioni</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+            <a class="dropdown-item" href="{% url 'modifica_profilo' %}">Modifica profilo</a>
+            {% if user.is_staff %}<a class="dropdown-item" href="/admin/">Amministrazione</a>{% endif %}
+        </details>
+    </li>
+    <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt" aria-hidden="true"></i>Logout</a></li>
+</ul>

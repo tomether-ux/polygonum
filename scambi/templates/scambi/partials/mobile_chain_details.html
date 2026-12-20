@@ -1,0 +1,33 @@
+<section class="pg-phone-chain-details d-md-none" aria-label="Passaggi dello scambio">
+    <h3>Passaggi dello scambio</h3>
+    <ol class="pg-phone-exchange-steps">
+        {% for step in catena.phone_exchange_steps %}
+        <li class="pg-phone-exchange-step{% if step.mine %} pg-phone-exchange-you{% endif %}">
+            <div class="pg-phone-step-person">
+                <span class="pg-phone-step-number">{{ forloop.counter }}</span>
+                {% if step.mine %}<strong>Tu</strong>{% else %}<a href="{% url 'profilo_utente' step.user.username %}">{{ step.user.username }}</a>{% endif %}
+            </div>
+            <dl class="pg-phone-step-pair">
+                <div>
+                    <dt class="pg-step-offer">{% if step.mine %}Offri{% else %}Offre{% endif %}</dt>
+                    <dd>{% for offer in step.offered %}{% if not forloop.first %}<small>oppure</small>{% endif %}<a href="{% url 'dettaglio_annuncio' offer.id %}">{{ offer.titolo }}</a>{% empty %}—{% endfor %}</dd>
+                </div>
+                <div>
+                    <dt class="pg-step-receive">{% if step.mine %}Ricevi{% else %}Riceve{% endif %} da {{ step.sender_name }}</dt>
+                    <dd>{% for offer in step.received %}{% if not forloop.first %}<small>oppure</small>{% endif %}<a href="{% url 'dettaglio_annuncio' offer.id %}">{{ offer.titolo }}</a>{% empty %}—{% endfor %}</dd>
+                </div>
+            </dl>
+            {% if step.matches %}
+            <div class="pg-phone-compatible">
+                <p>Richiest{{ step.matches|length|pluralize:"a,e" }} compatibil{{ step.matches|length|pluralize:"e,i" }} (Cerco)</p>
+                <ul>
+                    {% for match in step.matches %}
+                    <li><a href="{% url 'dettaglio_annuncio' match.request.id %}">{{ match.request.titolo }}</a><i class="fas fa-arrow-right" aria-hidden="true"></i><a href="{% url 'dettaglio_annuncio' match.offer.id %}">{{ match.offer.titolo }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ol>
+</section>

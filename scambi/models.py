@@ -24,7 +24,25 @@ class Categoria(models.Model):
 
     @property
     def placeholder_icon(self):
-        name = self.nome.casefold()
+        name = self.nome.strip().casefold()
+        icons = {
+            'abbigliamento': 'shirt', 'accessori': 'toolbox',
+            'animali': 'paw', 'animali e accessori': 'paw',
+            'arredamento': 'couch', 'auto': 'car-side',
+            'bambini e infanzia': 'baby-carriage', 'biciclette': 'bicycle',
+            'cibo e bevande': 'utensils', 'collezionismo': 'postage-stamp',
+            'elettrodomestici': 'washing-machine', 'elettronica': 'microchip',
+            'fai da te': 'screwdriver-wrench', 'fotografia': 'camera',
+            'giardino': 'seedling', 'hobby e creatività': 'palette',
+            'informatica': 'laptop', 'libri': 'book',
+            'motori': 'gears', 'ricambi e accessori veicoli': 'gears',
+            'accessori motori': 'gears', 'moto/scooter': 'motorcycle',
+            'musica e film': 'record-vinyl', 'nautica': 'ship-wheel',
+            'sport': 'futbol', 'strumenti musicali': 'guitar',
+            'telefonia': 'cellphone-basic', 'videogiochi': 'joystick',
+        }
+        if name in icons:
+            return icons[name]
         for words, icon in [
             (('chitarr', 'bass'), 'guitar'), (('music', 'strument', 'vinil', 'disch', 'synth', 'tastier'), 'music'),
             (('libr', 'lettur'), 'book'), (('vest', 'abbiglia', 'moda'), 'shirt'),
@@ -35,6 +53,13 @@ class Categoria(models.Model):
             if any(word in name for word in words):
                 return icon
         return 'box-open'
+
+    @property
+    def placeholder_icon_asset(self):
+        icon = self.placeholder_icon
+        if icon in {'postage-stamp', 'washing-machine', 'ship-wheel', 'cellphone-basic', 'joystick'}:
+            return f'img/category-icons/{icon}.svg'
+        return ''
     
     class Meta:
         verbose_name_plural = "Categorie"

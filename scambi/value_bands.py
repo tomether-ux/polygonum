@@ -14,6 +14,30 @@ LEGACY_CHOICES = [('economico', 'Economico'), ('basso', 'Basso'),
 CHOICES = [(code, label) for code, label, _ in BANDS]
 INPUT_CHOICES = [(code, f'{label} · {interval}') for code, label, interval in BANDS]
 
+# Lower bounds of both historical and current bands, used only to order
+# listings. They never assign or change a listing's price/band.
+BAND_SORT_MINIMUM = {
+    'economico': 0, 'basso': 20, 'medio': 50, 'alto': 150, 'premium': 500,
+    'v1': 0, 'v2': 25, 'v3': 60, 'v4': 150, 'v5': 400, 'v6': 900, 'v7': 2000,
+}
+
+
+def order_by_value_band(queryset, *, descending=False):
+    from django.db.models import Case, F, IntegerField, Value, When
+    queryset = queryset.annotate(
+        _band_sort=Case(
+            *(When(fascia_prezzo=code, then=Value(minimum))
+              for code, minimum in BAND_SORT_MINIMUM.items()),
+            default=Value(None),
+            output_field=IntegerField(),
+        )
+    )
+    rank = F('_band_sort')
+    return queryset.order_by(
+        rank.desc(nulls_last=True) if descending else rank.asc(nulls_last=True),
+        '-pubblicato_at', 'pk',
+    )
+
 
 def adjacent(first, second):
     codes = [code for code, _, _ in BANDS]

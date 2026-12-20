@@ -20,7 +20,7 @@
             <aside class="pg-community-invite">
                 <div class="{% if not personalizzato %}d-none d-md-block{% endif %}"><strong>Scambia nella tua community</strong><p>Trova catene tra oggetti della stessa categoria.</p></div>
                 {% if not personalizzato %}<div class="d-md-none"><strong>Community dello scambio</strong><p>Scambia nella stessa categoria.</p></div>{% endif %}
-                <a href="{% url 'catene_community' %}" class="btn-community-cta" onclick="showPolygonumLoading()">{% if not personalizzato %}<span class="d-none d-md-inline">Community</span><span class="d-md-none">Esplora</span>{% else %}Community{% endif %}</a>
+                <a href="{% url 'catene_community' %}" class="btn-community-cta">{% if not personalizzato %}<span class="d-none d-md-inline">Community</span><span class="d-md-none">Esplora</span>{% else %}Community{% endif %}</a>
             </aside>
             {% endif %}
         </div>
@@ -199,7 +199,7 @@
                 <!-- Opzione sinonimi -->
                 <div class="chain-filter-toggle">
                     <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="includiSinonimi">
+                        <input class="form-check-input" type="checkbox" id="includiSinonimi" {% if chain_include_synonyms %}checked{% endif %}>
                         <label class="form-check-label" for="includiSinonimi">
                             <strong>Mostra sinonimi</strong>
                             <i class="fas fa-info-circle filter-info-icon" tabindex="0"
@@ -212,7 +212,7 @@
                 <!-- Opzione match esatti -->
                 <div class="chain-filter-toggle">
                     <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="soloMatchEsatti">
+                        <input class="form-check-input" type="checkbox" id="soloMatchEsatti" {% if chain_exact_matches %}checked{% endif %}>
                         <label class="form-check-label" for="soloMatchEsatti">
                             <strong>Solo match esatti</strong>
                             <i class="fas fa-info-circle filter-info-icon" tabindex="0"
@@ -225,7 +225,7 @@
                 <!-- Opzione scambi alla pari -->
                 <div class="chain-filter-toggle">
                     <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="scambiAllaPari">
+                        <input class="form-check-input" type="checkbox" id="scambiAllaPari" {% if chain_equal_only %}checked{% endif %}>
                         <label class="form-check-label" for="scambiAllaPari">
                             <strong>Scambi alla pari</strong>
                             <i class="fas fa-info-circle filter-info-icon" tabindex="0"
@@ -288,7 +288,7 @@
                         <span class="group-description"><span class="d-none d-md-inline">2 persone</span><span class="d-md-none">2 partecipanti</span></span>
                     </div>
                     <div class="group-meta">
-                        <span class="group-count-badge" data-total="{{ totale_catene_2 }}">{{ catene_2|length }}{% if catene_2_limitata %} di {{ totale_catene_2 }}{% endif %} catene</span>
+                        <span class="group-count-badge" data-total="{{ totale_catene_2 }}">{% if chain_filters_server %}{{ totale_catene_2 }}{% else %}{{ catene_2|length }}{% endif %} caten{{ totale_catene_2|pluralize:"a,e" }}</span>
                         <i class="fas fa-chevron-down chevron-icon"></i>
                     </div>
                 </button>
@@ -299,7 +299,7 @@
                 </div>
                 {% if not tipo_catena_selezionato and catene_2_limitata %}
                 <div class="text-center pb-3">
-                    <a class="btn btn-outline-primary btn-sm" href="?load=true&amp;lunghezza=2&amp;per_page=50{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}#catene-scambio">
+                    <a class="btn btn-outline-primary btn-sm" href="?load=true&amp;lunghezza=2&amp;per_page=50{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}{{ chain_filter_query }}#catene-scambio">
                         Vedi tutte le {{ totale_catene_2 }} catene Line
                     </a>
                 </div>
@@ -321,7 +321,7 @@
                         <span class="group-description"><span class="d-none d-md-inline">3 persone</span><span class="d-md-none">3 partecipanti</span></span>
                     </div>
                     <div class="group-meta">
-                        <span class="group-count-badge" data-total="{{ totale_catene_3 }}">{{ catene_3|length }}{% if catene_3_limitata %} di {{ totale_catene_3 }}{% endif %} catene</span>
+                        <span class="group-count-badge" data-total="{{ totale_catene_3 }}">{% if chain_filters_server %}{{ totale_catene_3 }}{% else %}{{ catene_3|length }}{% endif %} caten{{ totale_catene_3|pluralize:"a,e" }}</span>
                         <i class="fas fa-chevron-down chevron-icon"></i>
                     </div>
                 </button>
@@ -332,7 +332,7 @@
                 </div>
                 {% if not tipo_catena_selezionato and catene_3_limitata %}
                 <div class="text-center pb-3">
-                    <a class="btn btn-outline-primary btn-sm" href="?load=true&amp;lunghezza=3&amp;per_page=50{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}#catene-scambio">
+                    <a class="btn btn-outline-primary btn-sm" href="?load=true&amp;lunghezza=3&amp;per_page=50{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}{{ chain_filter_query }}#catene-scambio">
                         Vedi tutte le {{ totale_catene_3 }} catene Triangle
                     </a>
                 </div>
@@ -354,7 +354,7 @@
                         <span class="group-description"><span class="d-none d-md-inline">4 persone</span><span class="d-md-none">4 partecipanti</span></span>
                     </div>
                     <div class="group-meta">
-                        <span class="group-count-badge" data-total="{{ totale_catene_4 }}">{{ catene_4|length }}{% if catene_4_limitata %} di {{ totale_catene_4 }}{% endif %} catene</span>
+                        <span class="group-count-badge" data-total="{{ totale_catene_4 }}">{% if chain_filters_server %}{{ totale_catene_4 }}{% else %}{{ catene_4|length }}{% endif %} caten{{ totale_catene_4|pluralize:"a,e" }}</span>
                         <i class="fas fa-chevron-down chevron-icon"></i>
                     </div>
                 </button>
@@ -365,7 +365,7 @@
                 </div>
                 {% if not tipo_catena_selezionato and catene_4_limitata %}
                 <div class="text-center pb-3">
-                    <a class="btn btn-outline-primary btn-sm" href="?load=true&amp;lunghezza=4&amp;per_page=50{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}#catene-scambio">
+                    <a class="btn btn-outline-primary btn-sm" href="?load=true&amp;lunghezza=4&amp;per_page=50{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}{{ chain_filter_query }}#catene-scambio">
                         Vedi tutte le {{ totale_catene_4 }} catene Square
                     </a>
                 </div>
@@ -387,7 +387,7 @@
                         <span class="group-description"><span class="d-none d-md-inline">5 persone</span><span class="d-md-none">5 partecipanti</span></span>
                     </div>
                     <div class="group-meta">
-                        <span class="group-count-badge" data-total="{{ totale_catene_5 }}">{{ catene_5|length }}{% if catene_5_limitata %} di {{ totale_catene_5 }}{% endif %} catene</span>
+                        <span class="group-count-badge" data-total="{{ totale_catene_5 }}">{% if chain_filters_server %}{{ totale_catene_5 }}{% else %}{{ catene_5|length }}{% endif %} caten{{ totale_catene_5|pluralize:"a,e" }}</span>
                         <i class="fas fa-chevron-down chevron-icon"></i>
                     </div>
                 </button>
@@ -398,7 +398,7 @@
                 </div>
                 {% if not tipo_catena_selezionato and catene_5_limitata %}
                 <div class="text-center pb-3">
-                    <a class="btn btn-outline-primary btn-sm" href="?load=true&amp;lunghezza=5&amp;per_page=50{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}#catene-scambio">
+                    <a class="btn btn-outline-primary btn-sm" href="?load=true&amp;lunghezza=5&amp;per_page=50{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}{{ chain_filter_query }}#catene-scambio">
                         Vedi tutte le {{ totale_catene_5 }} catene Pentagon
                     </a>
                 </div>
@@ -420,7 +420,7 @@
                         <span class="group-description"><span class="d-none d-md-inline">6 persone</span><span class="d-md-none">6 partecipanti</span></span>
                     </div>
                     <div class="group-meta">
-                        <span class="group-count-badge" data-total="{{ totale_catene_6 }}">{{ catene_6|length }}{% if catene_6_limitata %} di {{ totale_catene_6 }}{% endif %} catene</span>
+                        <span class="group-count-badge" data-total="{{ totale_catene_6 }}">{% if chain_filters_server %}{{ totale_catene_6 }}{% else %}{{ catene_6|length }}{% endif %} caten{{ totale_catene_6|pluralize:"a,e" }}</span>
                         <i class="fas fa-chevron-down chevron-icon"></i>
                     </div>
                 </button>
@@ -431,7 +431,7 @@
                 </div>
                 {% if not tipo_catena_selezionato and catene_6_limitata %}
                 <div class="text-center pb-3">
-                    <a class="btn btn-outline-primary btn-sm" href="?load=true&amp;lunghezza=6&amp;per_page=50{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}#catene-scambio">
+                    <a class="btn btn-outline-primary btn-sm" href="?load=true&amp;lunghezza=6&amp;per_page=50{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}{{ chain_filter_query }}#catene-scambio">
                         Vedi tutte le {{ totale_catene_6 }} catene Hexagon
                     </a>
                 </div>
@@ -445,7 +445,7 @@
             <ul class="pagination justify-content-center flex-wrap">
                 {% if pagina_catene.has_previous %}
                 <li class="page-item">
-                    <a class="page-link" href="?load=true&amp;lunghezza={{ tipo_catena_selezionato }}&amp;per_page={{ catene_per_pagina }}&amp;page={{ pagina_catene.previous_page_number }}{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}#catene-scambio">
+                    <a class="page-link" href="?load=true&amp;lunghezza={{ tipo_catena_selezionato }}&amp;per_page={{ catene_per_pagina }}&amp;page={{ pagina_catene.previous_page_number }}{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}{{ chain_filter_query }}#catene-scambio">
                         Precedente
                     </a>
                 </li>
@@ -459,7 +459,7 @@
 
                 {% if pagina_catene.has_next %}
                 <li class="page-item">
-                    <a class="page-link" href="?load=true&amp;lunghezza={{ tipo_catena_selezionato }}&amp;per_page={{ catene_per_pagina }}&amp;page={{ pagina_catene.next_page_number }}{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}#catene-scambio">
+                    <a class="page-link" href="?load=true&amp;lunghezza={{ tipo_catena_selezionato }}&amp;per_page={{ catene_per_pagina }}&amp;page={{ pagina_catene.next_page_number }}{% if annuncio_selezionato %}&amp;annuncio_id={{ annuncio_selezionato.id }}{% endif %}{{ chain_filter_query }}#catene-scambio">
                         Successiva
                     </a>
                 </li>
@@ -624,8 +624,6 @@ function compactAllChains(phoneButton) {
 
 // NUOVA FUNZIONE: Carica catene dal DB per l'utente corrente
 function ricalcolaCatene() {
-    showPolygonumLoading();
-
     // Carica la pagina con le catene dal DB
     const currentUrl = new URL(window.location);
 
@@ -655,7 +653,12 @@ function ricalcolaCatene() {
         }
     }
 
-    window.location.href = currentUrl.toString();
+    {% if chain_filters_server %}
+    for (const [id, parameter] of [['includiSinonimi', 'sinonimi'], ['soloMatchEsatti', 'esatti'], ['scambiAllaPari', 'pari']]) {
+        currentUrl.searchParams.set(parameter, document.getElementById(id)?.checked ? '1' : '0');
+    }
+    {% endif %}
+    navigateWithPolygonumLoading(currentUrl);
 }
 
 // Funzione legacy mantenuta per compatibilità (non più usata)
@@ -667,6 +670,10 @@ function startSearch() {
 
 // Filtra le catene in base ai toggle di sinonimi, match esatti e scambi alla pari
 function filtraCateneSinonimi() {
+    {% if chain_filters_server %}
+    {% if not empty_state %}ricalcolaCatene();{% endif %}
+    return;
+    {% endif %}
     const includiSinonimi = document.getElementById('includiSinonimi').checked;
     const soloMatchEsatti = document.getElementById('soloMatchEsatti').checked;
     const scambiAllaPari = document.getElementById('scambiAllaPari').checked;
@@ -702,6 +709,7 @@ function filtraCateneSinonimi() {
 }
 
 function aggiornaContatori() {
+    {% if chain_filters_server %}return;{% endif %}
     // Aggiorna i conteggi dei badge per ogni gruppo e nascondi i gruppi vuoti
     ['2', '3', '4', '5', '6'].forEach(groupNum => {
         const group = document.getElementById(`group-${groupNum}`)?.parentElement;
@@ -801,7 +809,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (toggleSinonimi) {
         toggleSinonimi.addEventListener('change', filtraCateneSinonimi);
         // Applica filtro iniziale (nascondi sinonimi di default)
-        filtraCateneSinonimi();
+        {% if not chain_filters_server %}filtraCateneSinonimi();{% endif %}
     }
 
     // Aggiungi listener per il toggle match esatti
@@ -824,7 +832,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (annuncioIdFromUrl) {
             annuncioFiltro.value = annuncioIdFromUrl;
             // Applica il filtro immediatamente
-            filtraCatenePerAnnuncio();
+            {% if not chain_filters_server %}filtraCatenePerAnnuncio();{% endif %}
         }
 
         // Il filtro deve essere applicato all'intero insieme sul server, non

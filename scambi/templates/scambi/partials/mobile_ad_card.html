@@ -10,7 +10,7 @@
             <p>{{ annuncio.categoria.nome }}</p>
             <p>{% with profilo_annuncio=annuncio.utente.userprofile %}{% if profilo_annuncio.citta %}{{ profilo_annuncio.citta }}{% if profilo_annuncio.provincia_obj %} ({{ profilo_annuncio.provincia_obj.sigla }}){% endif %}{% elif profilo_annuncio.provincia_obj %}{{ profilo_annuncio.provincia_obj.nome }}{% endif %}{% endwith %}</p>
             <p>{% if annuncio.fascia_prezzo %}{{ annuncio.fasce_display }}{% endif %}</p>
-            {% if not manage %}<p>{{ annuncio.utente.username }}</p>{% endif %}
+            <p>{% if not manage %}{{ annuncio.utente.username }}{% endif %}</p>
         </div>
         {% if manage %}
         <div class="pg-phone-ad-status">

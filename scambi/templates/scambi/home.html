@@ -25,25 +25,17 @@
         <div><h2>Suggeriti per te</h2></div>
         <a href="{% url 'lista_annunci' %}" class="text-decoration-none fw-bold">Vedi tutti →</a>
     </div>
-    <div class="row g-3">
-        {% for annuncio in annunci_suggeriti|slice:":4" %}
-        <div class="col-6 col-lg-3">{% include 'scambi/partials/annuncio_card.html' with annuncio=annuncio %}</div>
-        {% endfor %}
-    </div>
+    {% include 'scambi/partials/home_ad_grid.html' with annunci=annunci_suggeriti|slice:":4" %}
 </section>
 {% endif %}
 
 <section class="pg-section">
     <div class="pg-section-head">
-        <div><h2>Annunci recenti</h2></div>
+        <div><h2><span class="d-md-none">Recenti</span><span class="d-none d-md-inline">Annunci recenti</span></h2></div>
         <a href="{% url 'lista_annunci' %}" class="text-decoration-none fw-bold">Tutti gli annunci →</a>
     </div>
     {% if annunci_recenti %}
-    <div class="row g-3">
-        {% for annuncio in annunci_recenti|slice:":4" %}
-        <div class="col-6 col-lg-3">{% include 'scambi/partials/annuncio_card.html' with annuncio=annuncio %}</div>
-        {% endfor %}
-    </div>
+    {% include 'scambi/partials/home_ad_grid.html' with annunci=annunci_recenti|slice:":4" %}
     {% else %}
     <div class="pg-panel p-5 text-center"><h3>Nessun annuncio disponibile</h3><p class="text-muted">Puoi essere il primo a pubblicarne uno.</p></div>
     {% endif %}
@@ -80,11 +72,7 @@
 {% if richieste_senza_foto %}
 <section class="pg-section">
     <div class="pg-section-head"><h2>Altre richieste della community</h2></div>
-    <div class="row g-3">
-        {% for annuncio in richieste_senza_foto %}
-        <div class="col-6 col-lg-3">{% include 'scambi/partials/annuncio_card.html' with annuncio=annuncio %}</div>
-        {% endfor %}
-    </div>
+    {% include 'scambi/partials/home_ad_grid.html' with annunci=richieste_senza_foto %}
 </section>
 {% endif %}
 {% endblock %}

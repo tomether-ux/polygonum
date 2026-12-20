@@ -12,45 +12,25 @@
                 </defs>
                 <g transform="translate(220, 0) scale(-1, 1)">
                     <!-- Triangolo -->
-                    <path d="M 70 170 L 150 170 L 110 100.72 L 70 170"
+                    <path class="pl-shape-triangle" d="M 70 170 L 150 170 L 110 100.72 L 70 170"
                           stroke="url(#plLineGradient)" stroke-width="4" fill="none"
                           stroke-linecap="round" stroke-linejoin="round"
-                          stroke-dasharray="250" stroke-dashoffset="0">
-                        <animate attributeName="stroke-dashoffset"
-                                 values="250; 0; 0; 0; 0; 250"
-                                 keyTimes="0; 0.25; 0.5; 0.75; 0.99; 1"
-                                 dur="2s" repeatCount="indefinite"/>
-                    </path>
+                          stroke-dasharray="250" stroke-dashoffset="250"/>
                     <!-- Quadrato -->
-                    <path d="M 70 170 L 150 170 L 150 90 L 70 90 L 70 170"
+                    <path class="pl-shape-square" d="M 70 170 L 150 170 L 150 90 L 70 90 L 70 170"
                           stroke="url(#plLineGradient)" stroke-width="4" fill="none"
                           stroke-linecap="round" stroke-linejoin="round"
-                          stroke-dasharray="320" stroke-dashoffset="320">
-                        <animate attributeName="stroke-dashoffset"
-                                 values="320; 320; 0; 0; 0; 320"
-                                 keyTimes="0; 0.25; 0.5; 0.75; 0.99; 1"
-                                 dur="2s" repeatCount="indefinite"/>
-                    </path>
+                          stroke-dasharray="320" stroke-dashoffset="320"/>
                     <!-- Pentagono -->
-                    <path d="M 70 170 L 150 170 L 174.72 93.92 L 110 46.88 L 45.28 93.92 L 70 170"
+                    <path class="pl-shape-pentagon" d="M 70 170 L 150 170 L 174.72 93.92 L 110 46.88 L 45.28 93.92 L 70 170"
                           stroke="url(#plLineGradient)" stroke-width="4" fill="none"
                           stroke-linecap="round" stroke-linejoin="round"
-                          stroke-dasharray="400" stroke-dashoffset="400">
-                        <animate attributeName="stroke-dashoffset"
-                                 values="400; 400; 400; 0; 0; 400"
-                                 keyTimes="0; 0.25; 0.5; 0.75; 0.99; 1"
-                                 dur="2s" repeatCount="indefinite"/>
-                    </path>
+                          stroke-dasharray="400" stroke-dashoffset="400"/>
                     <!-- Esagono -->
-                    <path d="M 70 170 L 150 170 L 190 100.72 L 150 31.44 L 70 31.44 L 30 100.72 L 70 170"
+                    <path class="pl-shape-hexagon" d="M 70 170 L 150 170 L 190 100.72 L 150 31.44 L 70 31.44 L 30 100.72 L 70 170"
                           stroke="url(#plLineGradient)" stroke-width="4" fill="none"
                           stroke-linecap="round" stroke-linejoin="round"
-                          stroke-dasharray="480" stroke-dashoffset="480">
-                        <animate attributeName="stroke-dashoffset"
-                                 values="480; 480; 480; 480; 0; 480"
-                                 keyTimes="0; 0.25; 0.5; 0.75; 0.99; 1"
-                                 dur="2s" repeatCount="indefinite"/>
-                    </path>
+                          stroke-dasharray="480" stroke-dashoffset="480"/>
                 </g>
             </svg>
         </div>
@@ -88,34 +68,103 @@
     margin-top: 10px;
 }
 
-.pl-subtitle {
-    color: #7f8c8d;
-    margin-bottom: 0;
-}
-
-.pl-dots::after {
-    content: '';
-    animation: plDots 1.2s steps(4, end) infinite;
-}
-
-@keyframes plDots {
-    0% { content: ''; }
-    25% { content: '.'; }
-    50% { content: '..'; }
-    75% { content: '...'; }
-    100% { content: ''; }
-}
+#polygonumLoadingOverlay.active .pl-shape-triangle { animation: pl-triangle 2s linear infinite; }
+#polygonumLoadingOverlay.active .pl-shape-square { animation: pl-square 2s linear infinite; }
+#polygonumLoadingOverlay.active .pl-shape-pentagon { animation: pl-pentagon 2s linear infinite; }
+#polygonumLoadingOverlay.active .pl-shape-hexagon { animation: pl-hexagon 2s linear infinite; }
+@keyframes pl-triangle { 0%,100% { stroke-dashoffset:250; } 25%,99% { stroke-dashoffset:0; } }
+@keyframes pl-square { 0%,25%,100% { stroke-dashoffset:320; } 50%,99% { stroke-dashoffset:0; } }
+@keyframes pl-pentagon { 0%,50%,100% { stroke-dashoffset:400; } 75%,99% { stroke-dashoffset:0; } }
+@keyframes pl-hexagon { 0%,75%,100% { stroke-dashoffset:480; } 99% { stroke-dashoffset:0; } }
 </style>
 
 <script>
-function showPolygonumLoading() {
+(function () {
+const chainPaths = new Set([
+    "{% url 'catene_scambio' %}",
+    "{% url 'catene_community' %}"
+]);
+let navigating = false;
+let originalOverflow = '';
+const inertElements = new Set();
+const current = new URL(window.location.href);
+if (chainPaths.has(current.pathname) && current.searchParams.has('_pg_ready')) {
+    current.searchParams.delete('_pg_ready');
+    history.replaceState(history.state, '', current.toString());
+}
+
+window.showPolygonumLoading = function () {
     const overlay = document.getElementById('polygonumLoadingOverlay');
     if (!overlay) return;
+    if (!overlay.classList.contains('active')) {
+        originalOverflow = document.body.style.overflow;
+        for (const selector of ['.app-sticky-header', 'main.polygonum-main', '.mobile-bottom-nav', 'footer', '#scrollToTop']) {
+            const element = document.querySelector(selector);
+            if (element && !element.inert) {
+                element.inert = true;
+                inertElements.add(element);
+            }
+        }
+    }
     overlay.classList.add('active');
     overlay.setAttribute('aria-hidden', 'false');
     // Blocca lo scroll dello sfondo durante il caricamento
     document.body.style.overflow = 'hidden';
+};
+
+function hidePolygonumLoading() {
+    const overlay = document.getElementById('polygonumLoadingOverlay');
+    if (overlay) {
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+    }
+    for (const element of inertElements) element.inert = false;
+    inertElements.clear();
+    document.body.style.overflow = originalOverflow;
+    navigating = false;
 }
+
+window.navigateWithPolygonumLoading = async function (href) {
+    if (navigating) return;
+    const destination = new URL(href, window.location.href);
+    navigating = true;
+    showPolygonumLoading();
+    // On a phone, let the current document remain interactive for rendering
+    // while Django prepares the destination. A native navigation then
+    // consumes the short-lived private response (no document.write/SPA).
+    if (!window.matchMedia('(max-width: 767.98px)').matches
+        || destination.origin !== window.location.origin
+        || !chainPaths.has(destination.pathname)) {
+        window.location.assign(destination.href);
+        return;
+    }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 115000);
+    try {
+        destination.searchParams.delete('_pg_ready');
+        const response = await fetch(destination.href, {
+            credentials: 'same-origin',
+            headers: { 'X-Polygonum-Preload': '1' },
+            cache: 'no-store',
+            signal: controller.signal
+        });
+        if (response.ok && response.headers.get('Content-Type')?.includes('application/json')) {
+            const prepared = await response.json();
+            const target = new URL(prepared.url, window.location.origin);
+            if (target.origin === window.location.origin && chainPaths.has(target.pathname) && target.searchParams.has('_pg_ready')) {
+                if (destination.hash) target.hash = destination.hash;
+                window.location.assign(target.href);
+                return;
+            }
+        }
+    } catch (error) {
+        // If preloading is interrupted, the original navigation still works.
+        console.warn('Caricamento anticipato non disponibile.');
+    } finally {
+        clearTimeout(timeout);
+    }
+    window.location.assign(destination.href);
+};
 
 // Mostra subito un feedback quando si apre una pagina delle catene. L'overlay
 // parte dalla pagina corrente, prima che il server abbia completato la risposta.
@@ -137,23 +186,13 @@ document.addEventListener('click', function(event) {
     }
 
     const destination = new URL(link.href, window.location.href);
-    const chainPaths = new Set([
-        "{% url 'catene_scambio' %}",
-        "{% url 'catene_community' %}"
-    ]);
-
     if (destination.origin === window.location.origin && chainPaths.has(destination.pathname)) {
-        showPolygonumLoading();
+        event.preventDefault();
+        navigateWithPolygonumLoading(destination);
     }
 });
 
 // Se l'utente torna indietro (bfcache), nascondi l'overlay
-window.addEventListener('pageshow', function() {
-    const overlay = document.getElementById('polygonumLoadingOverlay');
-    if (overlay) {
-        overlay.classList.remove('active');
-        overlay.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-    }
-});
+window.addEventListener('pageshow', hidePolygonumLoading);
+})();
 </script>

@@ -17,6 +17,8 @@
                 <option value="-pubblicato_at" {% if ordinamento == '-pubblicato_at' %}selected{% endif %}>Più recenti</option>
                 <option value="pubblicato_at" {% if ordinamento == 'pubblicato_at' %}selected{% endif %}>Meno recenti</option>
                 <option value="titolo" {% if ordinamento == 'titolo' %}selected{% endif %}>Titolo A–Z</option>
+                <option value="valore_asc" {% if ordinamento == 'valore_asc' %}selected{% endif %}>Valore crescente</option>
+                <option value="valore_desc" {% if ordinamento == 'valore_desc' %}selected{% endif %}>Valore decrescente</option>
             </select>
         </div>
         <div class="pg-phone-list-toolbar pg-phone-results">

@@ -114,7 +114,15 @@ CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
         'LOCATION': 'unique-snowflake',
-    }
+    },
+    # Mobile chain preloads contain private rendered HTML and are short-lived.
+    # Keep them separate from rate-limit and community caches with a hard cap.
+    'chain_preloads': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'polygonum-chain-preloads',
+        'TIMEOUT': 45,
+        'OPTIONS': {'MAX_ENTRIES': 8, 'CULL_FREQUENCY': 2},
+    },
 }
 
 # Django-ratelimit settings

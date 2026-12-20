@@ -58,8 +58,8 @@
                 <div class="card-body overflow-auto p-0" id="chat-area" style="height: 500px;">
                     {% if messaggi %}
                         {% for messaggio in messaggi %}
-                            <div class="p-3 border-bottom {% if messaggio.mittente == user %}text-end{% endif %}">
-                                <div class="d-inline-block {% if messaggio.mittente == user %}bg-primary text-white{% else %}bg-light{% endif %} rounded-3 p-3 position-relative" style="max-width: 70%;">
+                            <div class="p-3 border-bottom pg-chat-message {% if messaggio.is_sistema %}pg-chat-message-system{% elif messaggio.mittente == user %}text-end pg-chat-message-mine{% endif %}">
+                                <div class="d-inline-block pg-chat-bubble {% if messaggio.mittente == user %}bg-primary text-white{% else %}bg-light{% endif %} rounded-3 p-3 position-relative" style="max-width: 70%;">
                                     {% if messaggio.is_sistema %}
                                         <div class="text-center">
                                             <i class="fas fa-info-circle me-2"></i>
@@ -71,8 +71,8 @@
                                                 <strong>{{ messaggio.mittente.username }}</strong>
                                             </div>
                                         {% endif %}
-                                        <div>{{ messaggio.contenuto|linebreaks }}</div>
-                                        <div class="small mt-2 {% if messaggio.mittente == user %}text-white-50{% else %}text-muted{% endif %}">
+                                        <div class="pg-chat-message-text">{{ messaggio.contenuto|linebreaks }}</div>
+                                        <div class="small mt-2 pg-chat-message-time {% if messaggio.mittente == user %}text-white-50{% else %}text-muted{% endif %}">
                                             {{ messaggio.data_invio|date:"d/m H:i" }}
                                         </div>
                                     {% endif %}
@@ -92,7 +92,7 @@
 
                 <!-- Form Invio Messaggio -->
                 <div class="card-footer bg-white border-top">
-                    <form method="post" class="d-flex align-items-center">
+                    <form method="post" class="d-flex align-items-center pg-chat-composer">
                         {% csrf_token %}
                         <div class="flex-grow-1 me-3">
                             <textarea
@@ -250,9 +250,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const messaggioInput = document.getElementById('messaggio-input');
     if (messaggioInput) {
         messaggioInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' && !e.shiftKey) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !window.matchMedia('(max-width: 767.98px)').matches) {
                 e.preventDefault();
-                this.closest('form').submit();
+                this.closest('form').requestSubmit();
             }
         });
     }

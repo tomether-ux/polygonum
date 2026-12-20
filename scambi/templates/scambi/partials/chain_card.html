@@ -121,7 +121,8 @@
 	            <div class="active-chain-selection-lines"></div>
 	        </div>
 
-        <div class="participants-section mb-3">
+        {% if phone_chain and not personalizzato and catena.id_ciclo and catena.phone_exchange_steps %}{% include 'scambi/partials/mobile_chain_details.html' %}{% endif %}
+        <div class="participants-section mb-3{% if phone_chain and not personalizzato and catena.id_ciclo and catena.phone_exchange_steps %} d-none d-md-block{% endif %}">
             <h6 class="section-label">
                 <i class="fas fa-users me-2"></i>Partecipanti
             </h6>
@@ -135,7 +136,7 @@
             </div>
         </div>
 
-        <div class="exchange-section">
+        <div class="exchange-section{% if phone_chain and not personalizzato and catena.id_ciclo and catena.phone_exchange_steps %} d-none d-md-block{% endif %}">
             <h6 class="section-label mb-3">
                 <i class="fas fa-exchange-alt me-2"></i>Sequenza Scambi
             </h6>

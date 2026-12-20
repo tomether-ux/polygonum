@@ -225,7 +225,10 @@
             const card = toggle.closest('[data-ciclo-id]');
             if (!card) return;
             const open = card.classList.toggle('pg-mobile-details-open');
-            for (const button of card.querySelectorAll('[data-chain-detail-toggle]')) button.setAttribute('aria-expanded', String(open));
+            for (const button of card.querySelectorAll('[data-chain-detail-toggle]')) {
+                button.setAttribute('aria-expanded', String(open));
+                if (button.classList.contains('pg-phone-chain-detail')) button.textContent = open ? 'Chiudi' : 'Dettagli';
+            }
         });
     }
 

@@ -213,6 +213,7 @@ class ChainAnnouncementAlternativesTests(TestCase):
             focus_cycle_id=None,
             cycle_length=None,
             per_length_limit=20,
+            quick_filters={'include_synonyms': False, 'exact_only': False, 'equal_only': False},
         )
 
     @patch('scambi.matching.get_cicli_precalcolati')
@@ -305,6 +306,7 @@ class ChainAnnouncementAlternativesTests(TestCase):
             focus_cycle_id=None,
             cycle_length=6,
             per_length_limit=None,
+            quick_filters={'include_synonyms': False, 'exact_only': False, 'equal_only': False},
         )
         self.assertEqual(response.context['tipo_catena_selezionato'], 6)
         self.assertEqual(response.context['catene_per_pagina'], 100)
@@ -336,6 +338,7 @@ class ChainAnnouncementAlternativesTests(TestCase):
             focus_cycle_id=None,
             cycle_length=None,
             per_length_limit=20,
+            quick_filters={'include_synonyms': False, 'exact_only': False, 'equal_only': False},
         )
         self.assertIsNone(response.context['tipo_catena_selezionato'])
         self.assertEqual(response.context['catene_per_pagina'], 50)

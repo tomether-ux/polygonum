@@ -130,5 +130,5 @@ class BandWorkflowTests(TestCase):
         self.assertEqual(list(response.context['richieste_senza_foto']), [no_photo])
 
     def test_guide_and_category_placeholder(self):
-        self.assertEqual(self.category.placeholder_icon, 'music')
+        self.assertEqual(self.category.placeholder_icon, 'guitar')
         self.assertContains(self.client.get(reverse('guida_valore')), '400–900')

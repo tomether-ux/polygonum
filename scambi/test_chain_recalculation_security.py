@@ -69,6 +69,7 @@ class ChainRecalculationSecurityTests(TestCase):
             focus_cycle_id=None,
             cycle_length=None,
             per_length_limit=20,
+            quick_filters={'include_synonyms': False, 'exact_only': False, 'equal_only': False},
         )
         self.cycle.refresh_from_db()
         self.assertTrue(self.cycle.valido)

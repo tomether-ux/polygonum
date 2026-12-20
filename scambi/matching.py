@@ -1602,6 +1602,7 @@ def get_cicli_precalcolati(
     cycle_length=None,
     per_length_limit=None,
     single_category=False,
+    quick_filters=None,
 ):
     """
     Funzione ottimizzata che legge i cicli pre-calcolati dal database invece di fare brute-force.
@@ -1676,7 +1677,7 @@ def get_cicli_precalcolati(
     pagina = None
     totali_per_lunghezza = {length: 0 for length in range(2, 7)}
 
-    if per_length_limit is not None:
+    if per_length_limit is not None and quick_filters is None:
         from django.db.models import Count, F, Window
         from django.db.models.functions import RowNumber
 
@@ -1732,7 +1733,7 @@ def get_cicli_precalcolati(
                     cicli_db.append(focus_cycle)
 
         totale_disponibili = sum(totali_per_lunghezza.values())
-    elif page_size is not None:
+    elif page_size is not None and quick_filters is None:
         from django.core.paginator import Paginator
         from django.db.models import Count
 
@@ -1802,6 +1803,9 @@ def get_cicli_precalcolati(
     scambi_diretti = []
     catene_lunghe = []
 
+    # One request may inspect repeated offer/request pairs before displaying
+    # its filtered page. Reuse exactly the same compatibility calculation.
+    match_type_cache = {} if quick_filters is not None else None
     for ciclo_db in cicli_db:
         try:
             categoria_community = None
@@ -1829,6 +1833,7 @@ def get_cicli_precalcolati(
                 utenti_dict=utenti_dict,
                 preferred_announcement_id=preferred_announcement_id,
                 required_category_id=required_category_id,
+                **({'match_type_cache': match_type_cache} if match_type_cache is not None else {}),
             )
 
             if ciclo_convertito:
@@ -1849,6 +1854,17 @@ def get_cicli_precalcolati(
                 type(exc).__name__,
             )
             continue
+
+    if quick_filters is not None:
+        from .chain_display import filter_and_window_chains
+        visible, totale_disponibili, totali_per_lunghezza, pagina = filter_and_window_chains(
+            scambi_diretti + catene_lunghe,
+            filters=quick_filters, user_id=user_id, page=page,
+            page_size=page_size, per_length_limit=per_length_limit,
+            focus_cycle_id=focus_cycle_id,
+        )
+        scambi_diretti = [chain for chain in visible if len(chain['utenti']) == 2]
+        catene_lunghe = [chain for chain in visible if len(chain['utenti']) > 2]
 
     elapsed = time.time() - start_time
     totale = len(scambi_diretti) + len(catene_lunghe)
@@ -1883,6 +1899,7 @@ def converti_ciclo_db_a_view_format(
     utenti_dict=None,
     preferred_announcement_id=None,
     required_category_id=None,
+    match_type_cache=None,
 ):
     """
     Converte un CicloScambio dal database al formato richiesto dalle views.
@@ -1950,7 +1967,13 @@ def converti_ciclo_db_a_view_format(
                                 richiesta_ann = Annuncio.objects.get(id=richiesto_id)
 
                             if offerta_ann and richiesta_ann:
-                                _, tipo_match = oggetti_compatibili_con_tipo(offerta_ann, richiesta_ann)
+                                pair_key = (offerto_id, richiesto_id)
+                                if match_type_cache is not None and pair_key in match_type_cache:
+                                    tipo_match = match_type_cache[pair_key]
+                                else:
+                                    _, tipo_match = oggetti_compatibili_con_tipo(offerta_ann, richiesta_ann)
+                                    if match_type_cache is not None:
+                                        match_type_cache[pair_key] = tipo_match
                                 if tipo_match == 'sinonimo':
                                     usa_sinonimi = True
                                 elif tipo_match == 'parziale':

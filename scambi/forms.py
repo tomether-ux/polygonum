@@ -376,6 +376,8 @@ class RicercaAvanzataForm(forms.Form):
         ('pubblicato_at', 'Meno recenti'),
         ('titolo', 'A-Z'),
         ('-titolo', 'Z-A'),
+        ('valore_asc', 'Valore crescente'),
+        ('valore_desc', 'Valore decrescente'),
     ]
 
     ordinamento = forms.ChoiceField(
