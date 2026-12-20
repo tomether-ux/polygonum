@@ -5,7 +5,7 @@
 
 {% block content %}
 <meta name="polygonum-csrf-token" content="{{ csrf_token }}">
-<link rel="stylesheet" href="{% static 'css/chain-proposals.css' %}">
+<link rel="stylesheet" href="{% static 'css/chain-proposals.css' %}?v=20261220b">
 <div class="row{% if not personalizzato %} pg-phone-page pg-mobile-chains{% endif %}">
     <div class="col-12">
         <div class="pg-chain-heading d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
@@ -2384,5 +2384,5 @@ document.addEventListener('DOMContentLoaded', function() {
     {% endif %}
 });
 </script>
-<script src="{% static 'js/chain-proposals.js' %}?v=20261122b"></script>
+<script src="{% static 'js/chain-proposals.js' %}?v=20261220b"></script>
 {% endblock %}

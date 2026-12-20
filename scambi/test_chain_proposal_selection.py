@@ -216,7 +216,7 @@ class ChainProposalSelectionTests(TestCase):
         self.assertNotContains(response, self.offer_a_2.titolo)
         self.assertNotContains(response, self.request_b_2.titolo)
 
-    def test_card_renders_selector_for_each_exchange(self):
+    def test_card_renders_selector_only_for_exchange_with_alternatives(self):
         chain = converti_ciclo_db_a_view_format(
             self.cycle,
             Annuncio.objects.select_related('categoria').in_bulk(),
@@ -238,11 +238,54 @@ class ChainProposalSelectionTests(TestCase):
         self.assertIn('data-requires-selection="true"', html)
         self.assertEqual(
             html.count('class="form-select exchange-option-select"'),
-            2,
+            1,
         )
+        self.assertEqual(html.count('class="exchange-option-fixed"'), 1)
+        self.assertIn(f'data-offerto-id="{self.offer_b.id}" data-richiesto-id="{self.request_a.id}"', html)
         self.assertIn('Scegli cosa scambiare', html)
         self.assertIn(self.offer_a_1.titolo, html)
         self.assertIn(self.offer_a_2.titolo, html)
+
+    def test_select_labels_vary_only_the_available_announcement(self):
+        self.cycle.dettagli['scambi'][0]['oggetti'] = [
+            self._pair(self.offer_a_1, self.request_b_1),
+            self._pair(self.offer_a_2, self.request_b_1),
+        ]
+        self.cycle.save(update_fields=['dettagli'])
+        chain = converti_ciclo_db_a_view_format(
+            self.cycle, Annuncio.objects.select_related('categoria').in_bulk(),
+            utenti_dict=User.objects.in_bulk(),
+        )
+        html = render_to_string('scambi/partials/chain_card.html', {
+            'catena': chain, 'user': self.user_a, 'phone_chain': True,
+            'cicli_interessati': set(), 'forloop': {'counter': 1},
+        })
+        from html.parser import HTMLParser
+
+        class OptionLabels(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.inside_option = False
+                self.labels = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == 'option':
+                    self.inside_option = True
+                    self.labels.append('')
+
+            def handle_data(self, data):
+                if self.inside_option:
+                    self.labels[-1] += data
+
+            def handle_endtag(self, tag):
+                if tag == 'option':
+                    self.inside_option = False
+
+        parser = OptionLabels()
+        parser.feed(html)
+        self.assertEqual([label.strip() for label in parser.labels], [self.offer_a_1.titolo, self.offer_a_2.titolo])
+        self.assertIn('pg-phone-hide-button', html)
+        self.assertNotIn('pg-phone-chain-hide d-md-none', html)
 
     def test_single_option_per_exchange_is_selected_automatically(self):
         self.cycle.dettagli['scambi'][0]['oggetti'] = [

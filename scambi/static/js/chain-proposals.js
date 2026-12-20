@@ -105,13 +105,13 @@
         const modal = card.querySelector('.chain-selection-modal');
         const selections = [];
         let sharedBands = null;
-        modal.querySelectorAll('.exchange-option-select').forEach(function (select) {
-            const option = select.options[select.selectedIndex];
+        modal.querySelectorAll('.exchange-option-select, .exchange-option-fixed').forEach(function (field) {
+            const option = field.matches('select') ? field.options[field.selectedIndex] : field;
             const bands = (option.dataset.bands || '').split(',').filter(Boolean);
             sharedBands = sharedBands === null ? bands : sharedBands.filter(band => bands.includes(band));
             selections.push({
-                da_user: Number(select.dataset.daUser),
-                a_user: Number(select.dataset.aUser),
+                da_user: Number(field.dataset.daUser),
+                a_user: Number(field.dataset.aUser),
                 offerto_id: Number(option.dataset.offertoId),
                 richiesto_id: Number(option.dataset.richiestoId),
             });

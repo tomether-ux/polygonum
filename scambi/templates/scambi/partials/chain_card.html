@@ -43,6 +43,7 @@
                     {% endif %}
                     <button type="button"
                             class="btn btn-sm btn-outline-secondary btn-hide-chain"
+                            data-hide-url="{% url 'nascondi_catena' catena.id_ciclo %}"
                             onclick="nascondiCatena({{ catena.id_ciclo }}, event)"
                             title="Nascondi questa catena"
                             aria-label="Nascondi questa catena">
@@ -97,6 +98,7 @@
                 {% endif %}
                 <button type="button"
                         class="btn btn-sm btn-outline-secondary btn-hide-chain ms-auto"
+                        data-hide-url="{% url 'nascondi_catena' catena.id_ciclo %}"
                         onclick="nascondiCatena({{ catena.id_ciclo }}, event)"
                         title="Nascondi questa catena"
                         aria-label="Nascondi questa catena">
@@ -108,11 +110,6 @@
     </div>
 
 	    <div class="chain-card-body"{% if phone_chain and not personalizzato and catena.id_ciclo %} id="chain-details-{{ catena.id_ciclo }}"{% endif %}>
-	        {% if phone_chain and not personalizzato and catena.id_ciclo %}
-            <div class="pg-phone-chain-hide d-md-none">
-                <button type="button" class="btn btn-link" data-hide-url="{% url 'nascondi_catena' catena.id_ciclo %}" onclick="nascondiCatena({{ catena.id_ciclo }}, event)">Nascondi questa catena</button>
-            </div>
-	        {% endif %}
 	        <div class="active-chain-selection mb-3" hidden>
 	            <div class="active-chain-selection-title">
 	                <i class="fas fa-check-circle me-1"></i>
@@ -265,8 +262,7 @@
                         Scegli cosa scambiare
                     </h5>
                     <p class="text-muted small mb-0">
-                        Seleziona una coppia compatibile per ogni passaggio.
-                        La combinazione verrà mostrata a tutti i partecipanti.
+                        Scegli tra gli annunci disponibili. Gli altri passaggi sono già definiti.
                     </p>
                 </div>
                 <button type="button"
@@ -278,9 +274,13 @@
             <div class="chain-selection-exchanges">
                 {% for scambio in catena.scambi_opzioni %}
                 <div class="chain-selection-exchange">
-                    <label for="chain-option-{{ catena.id_ciclo }}-{{ forloop.counter }}" class="form-label fw-semibold">
+                    {% with option=scambio.opzioni|first %}
+                    {% if scambio.opzioni|length > 1 %}
+                    <label for="chain-option-{{ catena.id_ciclo }}-{{ forloop.counter }}" class="form-label">
                         {{ scambio.da_username }} <i class="fas fa-arrow-right mx-1"></i> {{ scambio.a_username }}
                     </label>
+                    {% if scambio.offerte_multiple and not scambio.richieste_multiple %}<p class="chain-selection-fixed-context">Richiesta: {{ option.richiesta.titolo }}</p>{% endif %}
+                    {% if scambio.richieste_multiple and not scambio.offerte_multiple %}<p class="chain-selection-fixed-context">Offerta: {{ option.offerta.titolo }}</p>{% endif %}
                     <select id="chain-option-{{ catena.id_ciclo }}-{{ forloop.counter }}"
                             class="form-select exchange-option-select"
                             data-da-user="{{ scambio.da_user }}"
@@ -291,10 +291,19 @@
                                 data-bands="{{ opzione.offerta.fascia_prezzo }},{{ opzione.offerta.fascia_secondaria }}"
                                 data-richiesto-id="{{ opzione.richiesta.id }}"
                                 {% if opzione.selezionata %}selected{% endif %}>
-                            {{ scambio.da_username }} offre “{{ opzione.offerta.titolo|truncatechars:48 }}” ({{ opzione.offerta.fasce_display }}) · {{ scambio.a_username }} cerca “{{ opzione.richiesta.titolo|truncatechars:48 }}”
+                            {% if scambio.offerte_multiple and not scambio.richieste_multiple %}{{ opzione.offerta.titolo }}{% elif scambio.richieste_multiple and not scambio.offerte_multiple %}{{ opzione.richiesta.titolo }}{% else %}{{ opzione.offerta.titolo }}{% if opzione.offerta.titolo != opzione.richiesta.titolo %} · {{ opzione.richiesta.titolo }}{% endif %}{% endif %}
                         </option>
                         {% endfor %}
                     </select>
+                    {% else %}
+                    <div class="chain-selection-fixed-heading">{{ scambio.da_username }} <i class="fas fa-arrow-right mx-1"></i> {{ scambio.a_username }}</div>
+                    <div class="chain-selection-fixed-name">{{ option.offerta.titolo }}{% if option.offerta.titolo != option.richiesta.titolo %} · {{ option.richiesta.titolo }}{% endif %}</div>
+                    <input type="hidden" class="exchange-option-fixed"
+                           data-da-user="{{ scambio.da_user }}" data-a-user="{{ scambio.a_user }}"
+                           data-offerto-id="{{ option.offerta.id }}" data-richiesto-id="{{ option.richiesta.id }}"
+                           data-bands="{{ option.offerta.fascia_prezzo }},{{ option.offerta.fascia_secondaria }}">
+                    {% endif %}
+                    {% endwith %}
                 </div>
                 {% endfor %}
             </div>

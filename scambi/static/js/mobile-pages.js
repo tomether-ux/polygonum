@@ -203,6 +203,42 @@
     const community = document.querySelector('[data-pg-community-tabs]');
     if (community) {
         const sections = all(document, '[data-pg-community-category]');
+        const main = community.closest('main');
+        const cards = all(main, '.modern-chain-card[data-ciclo-id]');
+        const compact = main.querySelector('[data-pg-community-compact]');
+        const toolbar = main.querySelector('[data-pg-community-compact-toolbar]');
+        function updateCompact() {
+            if (!compact || !cards.length) return;
+            const closed = cards.every(card => card.classList.contains('collapsed'));
+            compact.setAttribute('aria-pressed', String(closed));
+            compact.textContent = closed ? 'Espandi tutte' : 'Compatta tutte';
+        }
+        function setDetails(card, open) {
+            card.classList.toggle('collapsed', !open);
+            card.classList.toggle('pg-mobile-details-open', open);
+            for (const button of card.querySelectorAll('[data-chain-detail-toggle]')) {
+                button.setAttribute('aria-expanded', String(open));
+                if (button.classList.contains('pg-phone-chain-detail')) button.textContent = open ? 'Chiudi' : 'Dettagli';
+            }
+        }
+        window.setCommunityCardDetails = (card, open) => {
+            setDetails(card, open);
+            updateCompact();
+        };
+        cards.forEach(card => setDetails(card, !mobile.matches));
+        if (compact && toolbar && cards.length) {
+            toolbar.hidden = false;
+            updateCompact();
+            compact.addEventListener('click', () => {
+                const open = compact.getAttribute('aria-pressed') === 'true';
+                cards.forEach(card => setDetails(card, open));
+                updateCompact();
+            });
+            mobile.addEventListener('change', () => {
+                cards.forEach(card => setDetails(card, !mobile.matches));
+                updateCompact();
+            });
+        }
         if (sections.length) {
             const buttons = ['Tutte', ...sections.map(section => section.dataset.pgCommunityCategory)].map((name, index) => {
                 const button = document.createElement('button');
@@ -219,16 +255,12 @@
             community.hidden = false;
             mobile.addEventListener('change', () => buttons[0].click());
         }
-        community.closest('main').addEventListener('click', event => {
+        main.addEventListener('click', event => {
             const toggle = event.target.closest('[data-chain-detail-toggle]');
             if (!toggle) return;
             const card = toggle.closest('[data-ciclo-id]');
             if (!card) return;
-            const open = card.classList.toggle('pg-mobile-details-open');
-            for (const button of card.querySelectorAll('[data-chain-detail-toggle]')) {
-                button.setAttribute('aria-expanded', String(open));
-                if (button.classList.contains('pg-phone-chain-detail')) button.textContent = open ? 'Chiudi' : 'Dettagli';
-            }
+            window.setCommunityCardDetails(card, card.classList.contains('collapsed'));
         });
     }
 

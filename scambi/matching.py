@@ -2067,6 +2067,8 @@ def converti_ciclo_db_a_view_format(
                         'a_user': a_user,
                         'da_username': utenti_dict_ciclo[da_user].username,
                         'a_username': utenti_dict_ciclo[a_user].username,
+                        'offerte_multiple': len({offerta.id for offerta, _ in coppie_valide}) > 1,
+                        'richieste_multiple': len({richiesta.id for _, richiesta in coppie_valide}) > 1,
                         'opzioni': [
                             {
                                 'offerta': offerta,

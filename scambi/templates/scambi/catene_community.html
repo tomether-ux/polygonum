@@ -8,7 +8,7 @@
 <meta name="polygonum-csrf-token" content="{{ csrf_token }}">
 <!-- CSS condiviso delle card catena -->
 <link rel="stylesheet" href="{% static 'css/chains.css' %}">
-<link rel="stylesheet" href="{% static 'css/chain-proposals.css' %}">
+<link rel="stylesheet" href="{% static 'css/chain-proposals.css' %}?v=20261220b">
 
 <div class="row">
     <div class="col-12">
@@ -31,6 +31,9 @@
         </p>
 
         <div class="pg-m-community-categories d-md-none" aria-label="Categorie community" data-pg-community-tabs hidden></div>
+        <div class="pg-community-compact-toolbar" hidden data-pg-community-compact-toolbar>
+            <button type="button" class="btn btn-outline-secondary btn-sm pg-community-compact" data-pg-community-compact aria-pressed="false">Compatta tutte</button>
+        </div>
         {{ sections_html|safe }}
     </div>
 </div>
@@ -95,7 +98,8 @@ function toggleCard(headerEl, evt) {
     }
     const card = headerEl.closest('.modern-chain-card');
     if (!card) return;
-    card.classList.toggle('collapsed');
+    if (window.setCommunityCardDetails) window.setCommunityCardDetails(card, card.classList.contains('collapsed'));
+    else card.classList.toggle('collapsed');
 }
 
 // Toggle interesse a una catena
@@ -194,5 +198,5 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
-<script src="{% static 'js/chain-proposals.js' %}?v=20261122b"></script>
+<script src="{% static 'js/chain-proposals.js' %}?v=20261220b"></script>
 {% endblock %}

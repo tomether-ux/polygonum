@@ -23,6 +23,18 @@ def _private_response(response):
     return response
 
 
+def _session_cache_key(request):
+    return 'chain-preload:' + hashlib.sha256(
+        f'{request.user.pk}:{request.session.session_key}'.encode()
+    ).hexdigest()
+
+
+def invalidate_chain_preload(request):
+    """Do not serve an already-prepared result after a hide/restore action."""
+    if request.user.is_authenticated and request.session.session_key:
+        caches['chain_preloads'].delete(_session_cache_key(request))
+
+
 def preload_chain_page(view):
     @wraps(view)
     def wrapped(request, *args, **kwargs):
@@ -41,9 +53,7 @@ def preload_chain_page(view):
         query = request.GET.copy()
         query.pop(READY_PARAMETER, None)
         signature = query.urlencode()
-        cache_key = 'chain-preload:' + hashlib.sha256(
-            f'{request.user.pk}:{request.session.session_key}'.encode()
-        ).hexdigest()
+        cache_key = _session_cache_key(request)
         cache = caches['chain_preloads']
 
         if ready and not preload:

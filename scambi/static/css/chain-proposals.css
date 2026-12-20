@@ -52,16 +52,20 @@
 
 .chain-selection-exchanges {
     display: grid;
-    gap: 14px;
-    margin: 22px 0;
+    gap: 8px;
+    margin: 16px 0;
 }
 
 .chain-selection-exchange {
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    background: #f8fafc;
-    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 7px 0 11px;
+    min-width: 0;
 }
+.chain-selection-exchange .form-label,
+.chain-selection-fixed-heading { display: block; font-size: .85rem; font-weight: 650; color: #556073; margin: 0 0 4px; overflow-wrap: anywhere; }
+.chain-selection-fixed-name { font-size: 1rem; font-weight: 600; color: #171c28; overflow-wrap: anywhere; }
+.chain-selection-fixed-context { font-size: .85rem; color: #556073; margin: 0 0 4px; overflow-wrap: anywhere; }
+.chain-selection-exchange .exchange-option-select { width: 100%; min-width: 0; min-height: 44px; font-size: 16px; }
 
 .chain-selection-actions {
     justify-content: flex-end;

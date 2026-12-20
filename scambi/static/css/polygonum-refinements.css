@@ -40,7 +40,18 @@
     .pg-mobile-menu-submenu .dropdown-item { padding-left: 37px; }
     .scroll-to-top, .scroll-to-top:hover { background: var(--pg-blue) !important; box-shadow: 0 5px 16px rgba(7,93,255,.3); }
 }
+.pg-community-compact-toolbar { display: flex; justify-content: flex-end; margin: 0 0 7px; }
+.pg-community-compact-toolbar[hidden] { display: none; }
 @media (max-width: 767.98px) {
+    .pg-mobile-chains .pg-phone-chain-actions { grid-template-columns: minmax(0, 1fr) auto auto; gap: 5px; }
+    .pg-mobile-chains .pg-phone-chain-actions .btn-mi-interessa { padding-inline: 5px; white-space: nowrap; }
+    .pg-mobile-chains .pg-phone-chain-actions .chain-save-button { min-width: 0; padding-inline: 8px; }
+    .pg-mobile-chains .pg-phone-chain-actions .pg-phone-hide-button {
+        display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px;
+        min-width: 44px; margin: 0; padding: 4px 8px; border: 1px solid var(--pg-phone-rule); border-radius: 9px;
+        background: var(--pg-phone-paper); color: var(--pg-phone-muted); font-size: 13px; font-weight: 650;
+    }
+    .pg-community-compact-toolbar .pg-community-compact { min-height: 44px; padding: 0 4px; border: 0; background: none; color: #154ca9; font-size: 13px; font-weight: 700; }
     .pg-mobile-chains .chain-group-header .group-count-badge { display: inline-flex !important; color: #154ca9 !important; background: transparent !important; font-size: 12px !important; padding: 2px 3px !important; white-space: nowrap; border: 0; }
     .pg-mobile-chains .chain-group-header .group-meta { display: flex; align-items: center; justify-content: flex-end; gap: 5px; margin-left: auto; flex: none; }
     .pg-mobile-chains .chain-group-header .group-title { min-width: 0; flex-wrap: wrap; row-gap: 2px; }
@@ -96,4 +107,7 @@
     .pg-mpage-chat .pg-chat-composer .flex-grow-1 { margin: 0 !important; min-width: 0; }
     .pg-mpage-chat .pg-chat-composer textarea { width: 100%; min-height: 86px; max-height: 160px; resize: vertical; font-size: 16px; border: 0; padding: 7px 8px; }
     .pg-mpage-chat .pg-chat-composer .btn { justify-self: end; min-width: 76px; min-height: 44px; font-size: 14px; }
+}
+@media (max-width: 359px) {
+    .pg-mobile-chains .pg-phone-hide-button span { display: none; }
 }

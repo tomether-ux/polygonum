@@ -18,7 +18,7 @@
     <link href="{% static 'css/polygonum-redesign.css' %}?v=20261122b" rel="stylesheet">
     <link href="{% static 'css/polygonum-mobile.css' %}?v=20261211" rel="stylesheet" media="(max-width: 767.98px)">
     <link href="{% static 'css/polygonum-mobile-pages.css' %}?v=20261217" rel="stylesheet" media="(max-width: 767.98px)">
-    <link href="{% static 'css/polygonum-refinements.css' %}?v=20261220" rel="stylesheet">
+    <link href="{% static 'css/polygonum-refinements.css' %}?v=20261220b" rel="stylesheet">
     {% block extra_css %}{% endblock %}
 
     <style>
@@ -473,7 +473,7 @@
             <i class="fas fa-home"></i><span>Home</span>
         </a>
         <a href="{% url 'lista_annunci' %}" class="mobile-bottom-link">
-            <i class="fas fa-search"></i><span>Cerca</span>
+            <i class="fas fa-th-large" aria-hidden="true"></i><span>Annunci</span>
         </a>
         <a href="{% url 'crea_annuncio' %}" class="mobile-bottom-publish" aria-label="Pubblica un annuncio">
             <i class="fas fa-plus"></i><span>Pubblica</span>
@@ -548,31 +548,46 @@
     {% if user.is_authenticated %}
     <script>
         async function nascondiCatena(cicloId, clickEvent) {
-            if (clickEvent) clickEvent.stopPropagation();
-            if (!confirm('Nascondere questa catena? Potrai ripristinarla dalle impostazioni.')) {
-                return;
+            if (clickEvent) {
+                clickEvent.preventDefault();
+                clickEvent.stopPropagation();
             }
-
-            const card = document.querySelector(`[data-ciclo-id="${cicloId}"]`);
+            const trigger = clickEvent?.currentTarget;
+            const card = trigger?.closest('.modern-chain-card') || document.querySelector(`[data-ciclo-id="${cicloId}"]`);
+            if (!card || card.dataset.hiding === 'true') return;
             const buttons = card ? card.querySelectorAll('.btn-hide-chain') : [];
+            card.dataset.hiding = 'true';
             buttons.forEach(button => button.disabled = true);
+            card.querySelector('.chain-hide-error')?.remove();
 
             try {
-                const response = await fetch(`/catene/nascondi/${cicloId}/`, {
+                const response = await fetch(trigger?.dataset.hideUrl || `/catene/nascondi/${cicloId}/`, {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: {
-                        'X-CSRFToken': '{{ csrf_token }}',
+                        'X-CSRFToken': document.querySelector('meta[name="polygonum-csrf-token"]')?.content || '{{ csrf_token }}',
+                        'Accept': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest'
                     }
                 });
-                const data = await response.json();
+                const data = response.headers.get('Content-Type')?.includes('application/json') ? await response.json() : {};
                 if (!response.ok || !data.success) {
-                    throw new Error(data.error || 'Impossibile nascondere la catena');
+                    throw new Error(data.error || 'Impossibile nascondere la catena. Aggiorna la pagina e riprova.');
                 }
-                window.location.reload();
+                card.remove();
+                const next = new URL(window.location.href);
+                next.searchParams.delete('_pg_ready');
+                next.searchParams.delete('ciclo_id');
+                if (next.href === window.location.href) window.location.reload();
+                else window.location.replace(next.href);
             } catch (error) {
+                delete card.dataset.hiding;
                 buttons.forEach(button => button.disabled = false);
-                alert(error.message);
+                const notice = document.createElement('p');
+                notice.className = 'chain-hide-error text-danger small mb-0 p-2';
+                notice.setAttribute('role', 'alert');
+                notice.textContent = error.message || 'Impossibile nascondere la catena. Riprova.';
+                card.appendChild(notice);
             }
         }
     </script>
@@ -600,7 +615,7 @@
     </script>
 
     {% if user.is_authenticated %}{% include 'scambi/partials/chain_save_script.html' %}{% endif %}
-    <script defer src="{% static 'js/mobile-pages.js' %}?v=20261220"></script>
+    <script defer src="{% static 'js/mobile-pages.js' %}?v=20261220b"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

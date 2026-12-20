@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 
@@ -86,6 +87,22 @@ class HiddenChainTests(TestCase):
             utente=self.user,
             ciclo=self.first_cycle,
         ).exists())
+
+    def test_ajax_hide_invalidates_community_and_is_personal_even_if_cycle_is_stale(self):
+        self.first_cycle.valido = False
+        self.first_cycle.save(update_fields=['valido'])
+        key = f'community_sections_bands_v5_{self.user.id}'
+        other_key = f'community_sections_bands_v5_{self.participant_a.id}'
+        cache.set(key, 'old results')
+        cache.set(other_key, 'other results')
+        response = self.client.post(reverse('nascondi_catena', kwargs={'ciclo_id': self.first_cycle.id}), HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['success'])
+        self.assertIsNone(cache.get(key))
+        self.assertEqual(cache.get(other_key), 'other results')
+        self.assertTrue(CatenaNascosta.objects.filter(utente=self.user, ciclo=self.first_cycle).exists())
+        self.assertFalse(CatenaNascosta.objects.filter(utente=self.participant_a, ciclo=self.first_cycle).exists())
+        cache.delete(other_key)
 
     def test_outsider_cannot_hide_chain_and_get_is_rejected(self):
         self.client.force_login(self.outsider)

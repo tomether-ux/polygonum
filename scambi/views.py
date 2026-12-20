@@ -21,7 +21,7 @@ from django.db import transaction
 from django.db.models import Q, Case, When, Value, IntegerField
 from .value_bands import BANDS, chain_is_equal, order_by_value_band
 from .chain_display import phone_exchange_steps
-from .chain_preload import preload_chain_page
+from .chain_preload import invalidate_chain_preload, preload_chain_page
 from .ratelimit_utils import get_real_ip_for_ratelimit
 from .conversation_services import (
     decorate_conversations_for_user,
@@ -1226,7 +1226,7 @@ def catene_community(request):
     )
     from .models import CalcoloMetadata, RispostaProposta
 
-    cache_key = f'community_sections_bands_v4_{request.user.id}'
+    cache_key = f'community_sections_bands_v5_{request.user.id}'
     ts_key = f'community_updated_{request.user.id}'
     version_key = f'community_cycle_version_{request.user.id}'
     aggiorna = request.GET.get('aggiorna') == 'true'
@@ -1684,6 +1684,7 @@ def _clear_hidden_chain_cache(user_id):
         f'community_sections_{user_id}',
         f'community_sections_bands_v3_{user_id}',
         f'community_sections_bands_v4_{user_id}',
+        f'community_sections_bands_v5_{user_id}',
         f'community_updated_{user_id}',
         f'community_cycle_version_{user_id}',
     ])
@@ -1705,7 +1706,10 @@ def _redirect_after_hiding_chain(request):
 @require_POST
 def nascondi_catena(request, ciclo_id):
     """Nasconde un ciclo soltanto per l'utente autenticato."""
-    ciclo = get_object_or_404(CicloScambio, id=ciclo_id, valido=True)
+    # A card may have been rendered just before the background matching job
+    # invalidated its cycle. The personal preference still applies if the
+    # same cycle gets reactivated. Membership is checked below even then.
+    ciclo = get_object_or_404(CicloScambio, id=ciclo_id)
     ciclo_utenti = ciclo.users if isinstance(ciclo.users, list) else []
     if str(request.user.id) not in {
         str(user_id) for user_id in ciclo_utenti
@@ -1717,6 +1721,7 @@ def nascondi_catena(request, ciclo_id):
         ciclo=ciclo,
     )
     _clear_hidden_chain_cache(request.user.id)
+    invalidate_chain_preload(request)
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return JsonResponse({
             'success': True,
@@ -1746,6 +1751,7 @@ def ripristina_catena(request, ciclo_id):
     # Viene rimosso soltanto il marcatore personale, mai il ciclo.
     nascosta.delete()
     _clear_hidden_chain_cache(request.user.id)
+    invalidate_chain_preload(request)
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return JsonResponse({'success': True})
     messages.success(request, 'Catena ripristinata nei risultati.')

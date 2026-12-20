@@ -12,7 +12,7 @@ from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
 
 from .chain_display import filter_and_window_chains, phone_exchange_steps
-from .chain_preload import preload_chain_page
+from .chain_preload import invalidate_chain_preload, preload_chain_page
 from .models import Annuncio, Categoria
 from .value_bands import order_by_value_band
 
@@ -90,6 +90,16 @@ class ChainPreloadTests(SimpleTestCase):
         wrapped(self.request(ready_url))
         self.assertEqual(view.call_count, 3)
 
+    def test_hide_or_restore_invalidates_prepared_results(self):
+        view = Mock(return_value=HttpResponse('<p>old results</p>'))
+        wrapped = preload_chain_page(view)
+        prepared = wrapped(self.request('/catene-scambio/?load=true', preload=True))
+        ready_url = json.loads(prepared.content)['url']
+        invalidate_chain_preload(self.request('/catene/nascondi/1/'))
+        view.return_value = HttpResponse('<p>updated results</p>')
+        self.assertContains(wrapped(self.request(ready_url)), 'updated results')
+        self.assertEqual(view.call_count, 2)
+
 
 class ApprovedCategoryAndOrderingTests(TestCase):
     @classmethod
@@ -135,5 +145,6 @@ class ApprovedCategoryAndOrderingTests(TestCase):
         response = self.client.get(reverse('home'))
         self.assertContains(response, 'pg-phone-page pg-phone-ad-grid d-md-none')
         self.assertContains(response, 'pg-mobile-full-menu')
+        self.assertContains(response, '<i class="fas fa-th-large" aria-hidden="true"></i><span>Annunci</span>')
         self.assertNotContains(response, 'class="dropdown-item" href="/admin/">Amministrazione')
         self.assertNotContains(response, 'class="fascia-badge-small fascia-')
