@@ -1,0 +1,6 @@
+{% if catena.puo_ritirare %}
+<form method="post" action="{% url 'ritira_interesse_catena' catena.proposta.id %}" class="pg-chain-withdraw" onsubmit="return confirm('Sei sicuro? Ritirando il tuo interesse annullerai la proposta per tutti i partecipanti.');">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-outline-danger btn-sm">{% if catena.phone_state == 'active' %}Annulla catena{% else %}Ritira interesse{% endif %}</button>
+</form>
+{% endif %}

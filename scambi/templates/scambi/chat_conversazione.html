@@ -24,6 +24,9 @@
                                         <i class="fas fa-user me-2"></i>{{ conversation_display.nome }}
                                     {% endif %}
                                 </h2>
+                                {% if conversation_display.ciclo %}
+                                {% include 'scambi/partials/chain_name_editor.html' with cycle_id=conversation_display.ciclo.id personal_name=conversation_display.nome_personale chat_id=conversazione.id hide_alias=True %}
+                                {% endif %}
                                 {% if conversation_display.scambio %}
                                 <p class="text-primary small mb-1">
                                     <i class="fas fa-exchange-alt me-1"></i>{{ conversation_display.scambio }}
@@ -42,8 +45,8 @@
                             </div>
                         </div>
                         {% if conversazione.tipo == 'gruppo' and conversazione.catena_scambio_id %}
-                            <a href="{% url 'dettaglio_catena' conversazione.catena_scambio_id %}" class="btn btn-outline-info btn-sm">
-                                <i class="fas fa-link me-1"></i>Vedi Catena
+                            <a href="{% url 'dettaglio_catena' conversazione.catena_scambio_id %}" class="btn btn-outline-primary btn-sm pg-view-chain-button">
+                                <i class="fas fa-link me-1"></i>Vedi catena
                             </a>
                         {% endif %}
                     </div>

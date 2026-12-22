@@ -139,7 +139,7 @@
             <div class="chain-mobile-toolbar d-md-none mb-3">
             <button class="btn btn-outline-primary" type="button"
                     data-bs-toggle="collapse" data-bs-target="#chainFilters" aria-controls="chainFilters" aria-expanded="false">
-                Filtri
+                Filtri{% if chain_active_filter_count %} <span class="pg-active-filter-count" aria-label="{{ chain_active_filter_count }} filtri attivi">{{ chain_active_filter_count }}</span>{% endif %}
             </button>
             <button type="button" class="btn btn-primary" onclick="ricalcolaCatene()"><i class="fas fa-rotate me-1"></i>Aggiorna</button>
             </div>
@@ -158,10 +158,10 @@
                         <i class="fas fa-filter me-1"></i>Cerca per annuncio
                     </label>
                     <select id="annuncioFiltro" class="form-select">
-                        <option value="">🔍 Tutte le catene che mi coinvolgono</option>
+                        <option value="">Tutte le catene che mi coinvolgono</option>
                         {% for annuncio in miei_annunci %}
                             <option value="{{ annuncio.id }}" {% if annuncio_selezionato and annuncio.id == annuncio_selezionato.id %}selected{% endif %}>
-                                {% if annuncio.tipo == 'offro' %}🟢 Offro{% else %}🔵 Cerco{% endif %}: {{ annuncio.titolo|truncatechars:50 }}
+                                {% if annuncio.tipo == 'offro' %}Offro{% else %}Cerco{% endif %}: {{ annuncio.titolo|truncatechars:50 }}
                             </option>
                         {% endfor %}
                     </select>
@@ -254,7 +254,7 @@
 
         <div class="mt-4">
             <a href="{% url 'crea_annuncio' %}" class="btn btn-primary me-2">
-                <i class="fas fa-plus me-1"></i>Crea il Tuo Primo Annuncio
+                <i class="fas fa-plus me-1"></i>Pubblica il tuo primo annuncio
             </a>
             <a href="{% url 'lista_annunci' %}" class="btn btn-outline-primary">
                 <i class="fas fa-list me-1"></i>Vedi Annunci Esistenti
@@ -479,7 +479,7 @@
 
             <div class="mt-4">
                 <a href="{% url 'crea_annuncio' %}" class="btn btn-primary me-2">
-                    <i class="fas fa-plus me-1"></i>Crea Annuncio
+                    <i class="fas fa-plus me-1"></i>Pubblica annuncio
                 </a>
                 <a href="{% url 'lista_annunci' %}" class="btn btn-outline-primary">
                     <i class="fas fa-list me-1"></i>Vedi Annunci
@@ -505,12 +505,12 @@
         </div>
         {% elif personalizzato and not ha_annunci %}
         <div class="alert alert-info text-center">
-            <h4><i class="fas fa-info-circle me-2"></i>Crea il Tuo Primo Annuncio</h4>
+            <h4><i class="fas fa-info-circle me-2"></i>Pubblica il tuo primo annuncio</h4>
             <p>Devi avere almeno un annuncio attivo per vedere le opportunità di scambio personalizzate.</p>
 
             <div class="mt-3">
                 <a href="{% url 'crea_annuncio' %}" class="btn btn-primary">
-                    <i class="fas fa-plus me-1"></i>Pubblica il Primo Annuncio
+                    <i class="fas fa-plus me-1"></i>Pubblica il tuo primo annuncio
                 </a>
             </div>
         </div>
@@ -1088,7 +1088,9 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(response => response.json())
         .then(data => {
             card.dataset.hasActiveProposal = data.has_proposta ? 'true' : 'false';
+            card.dataset.proposalId = data.proposta_id || '';
             renderChainSelection(card, data.selezione_annunci);
+            if (data.has_proposta === false) resetChainInterestState(card);
             if (data.has_proposta) {
                 // Aggiorna tutti i badge e bottoni nella card (desktop e mobile)
                 const badges = card.querySelectorAll('.badge-interessati');
@@ -2391,5 +2393,5 @@ document.addEventListener('DOMContentLoaded', function() {
     {% endif %}
 });
 </script>
-<script src="{% static 'js/chain-proposals.js' %}?v=20261220b"></script>
+<script src="{% static 'js/chain-proposals.js' %}?v=20261222"></script>
 {% endblock %}

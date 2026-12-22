@@ -9,7 +9,9 @@
       </select>
     </div>
     {% for catena in catene_info %}
-      <details class="pg-m-card pg-m-collapsible" data-pg-my-status="{{ catena.phone_state }}" data-pg-compact-item{% if forloop.first %} open{% endif %}>
+      <article class="pg-m-card pg-my-chain-shell" data-pg-my-status="{{ catena.phone_state }}">
+      {% include 'scambi/partials/chain_name_editor.html' with cycle_id=catena.ciclo.id personal_name=catena.nome_personale %}
+      <details class="pg-m-collapsible" data-pg-compact-item{% if forloop.first %} open{% endif %}>
         <summary>
           <div class="pg-m-title-row">
             <span><strong>{% include 'scambi/partials/mobile_chain_kind.html' with size=catena.count_totale %}</strong><small> · {{ catena.count_totale }} partecipanti</small></span>
@@ -39,8 +41,10 @@
           </div>
           <a class="pg-m-link" href="{% url 'dettaglio_catena' catena.ciclo.id %}">Dettaglio catena</a>
           {% endif %}
+          {% include 'scambi/partials/withdraw_chain_interest.html' %}
         </div>
       </details>
+      </article>
     {% endfor %}
     <p class="pg-phone-empty" data-pg-my-empty hidden>Nessuna catena con questo stato.</p>
   {% else %}

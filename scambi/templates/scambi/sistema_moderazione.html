@@ -48,7 +48,7 @@
                                 <div class="card-body text-center">
                                     <div class="display-1 text-dark">3</div>
                                     <h5 class="card-title mt-3">Terzo Strike</h5>
-                                    <p class="card-text">Ban permanente dalla piattaforma. L'account viene chiuso definitivamente senza possibilità di recupero.</p>
+                                    <p class="card-text">Blocco permanente dell’accesso alla piattaforma. Per contestare il blocco, contatta il supporto.</p>
                                 </div>
                             </div>
                         </div>
@@ -63,21 +63,21 @@
 
                     <ol>
                         <li class="mb-3">
-                            <strong>Upload:</strong> L'utente carica un'immagine durante la creazione o modifica di un annuncio.
+                            <strong>Caricamento:</strong> L’utente carica una foto durante la pubblicazione, la modifica o, quando richiesto, la ripubblicazione di un annuncio.
                         </li>
                         <li class="mb-3">
-                            <strong>Stato "In attesa":</strong> L'immagine viene messa in coda per la revisione. Durante questo periodo, solo il proprietario vede un placeholder.
+                            <strong>In moderazione:</strong> La foto non è ancora visibile; al suo posto compare il placeholder della categoria. L’annuncio può essere consultato, ma non partecipa alle catene finché la foto non è approvata.
                         </li>
                         <li class="mb-3">
                             <strong>Revisione:</strong> Il team di moderazione o un sistema automatico verifica che l'immagine sia appropriata e rispetti le linee guida.
                         </li>
                         <li class="mb-3">
-                            <strong>Approvazione/Rifiuto:</strong> Se approvata, l'immagine diventa visibile pubblicamente. Se rifiutata, l'utente riceve una notifica e può caricare una nuova immagine.
+                            <strong>Approvazione o rifiuto:</strong> Se approvata, la foto diventa visibile. Se rifiutata, l’annuncio viene disattivato e l’utente riceve una notifica sullo strike.
                         </li>
                     </ol>
 
                     <div class="alert alert-info">
-                        <strong>💡 Nota:</strong> Il processo di moderazione può richiedere da poche ore a 24-48 ore a seconda del volume di richieste.
+                        <strong>Nota:</strong> I tempi di revisione possono variare. Controlla lo stato dell’annuncio in I miei annunci.
                     </div>
                 </div>
             </div>
@@ -102,7 +102,7 @@
                     <p>Per mantenere il tuo account in regola:</p>
                     <ul>
                         <li>Leggi attentamente il <a href="{% url 'regolamento' %}" class="text-polygonum-primary">regolamento completo</a></li>
-                        <li>Crea annunci onesti e dettagliati</li>
+                        <li>Pubblica annunci onesti e dettagliati</li>
                         <li>Carica solo foto reali e appropriate dell'oggetto</li>
                         <li>Usa un linguaggio rispettoso nelle descrizioni e nei messaggi</li>
                         <li>Non pubblicare contenuti vietati o inappropriati</li>
@@ -121,7 +121,7 @@
                         <li>Fornisci eventuali prove o chiarimenti necessari</li>
                         <li>Attendi la revisione del caso da parte del team</li>
                     </ol>
-                    <p class="mb-0">Il team di moderazione esaminerà il caso e risponderà entro 3-5 giorni lavorativi.</p>
+                    <p class="mb-0">I tempi di verifica dipendono dal caso e dalla disponibilità del supporto.</p>
                     <div class="mt-3">
                         <a href="{% url 'contatti' %}" class="btn btn-outline-primary">Contatta il Supporto</a>
                     </div>

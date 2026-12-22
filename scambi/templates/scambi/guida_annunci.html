@@ -1,17 +1,17 @@
 {% extends 'scambi/base.html' %}
 
-{% block title %}Come Creare un Buon Annuncio - Polygonum{% endblock %}
+{% block title %}Come pubblicare un buon annuncio - Polygonum{% endblock %}
 
 {% block content %}
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            <h1 class="display-4 text-polygonum-primary mb-4">Come Creare un Buon Annuncio</h1>
+            <h1 class="display-4 text-polygonum-primary mb-4">Come pubblicare un buon annuncio</h1>
 
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4">
                     <h3 class="text-polygonum-primary mb-3">L'importanza di un buon annuncio</h3>
-                    <p class="lead">Un annuncio ben scritto aumenta significativamente le tue possibilità di trovare lo scambio perfetto. Seguendo queste linee guida, renderai i tuoi annunci più attraenti e facilmente individuabili.</p>
+                    <p class="lead">Un titolo chiaro aiuta Polygonum a trovare corrispondenze. Una descrizione accurata aiuta gli altri partecipanti a capire se lo scambio fa per loro.</p>
                 </div>
             </div>
 
@@ -22,7 +22,7 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="alert alert-success">
-                                <strong>✓ Buoni esempi:</strong>
+                                <strong>Esempi di Offro:</strong>
                                 <ul class="mb-0 mt-2">
                                     <li>"Chitarra elettrica Fender Stratocaster"</li>
                                     <li>"Bicicletta da corsa Bianchi 28 pollici"</li>
@@ -32,7 +32,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="alert alert-danger">
-                                <strong>✗ Esempi da evitare:</strong>
+                                <strong>Esempi di Cerco flessibili:</strong>
                                 <ul class="mb-0 mt-2">
                                     <li>"Chitarra"</li>
                                     <li>"Bici usata"</li>
@@ -41,7 +41,7 @@
                             </div>
                         </div>
                     </div>
-                    <p class="mt-3">Includi marca, modello e caratteristiche principali. Questo aiuta gli altri utenti a trovare il tuo annuncio e capire subito se è ciò che cercano.</p>
+                    <p class="mt-3 mb-0">Il titolo può contenere al massimo 60 caratteri e 8 parole. Per un Offro, specifica marca, modello e caratteristiche essenziali. Per un Cerco, indica solo le parole indispensabili; se cerchi qualsiasi oggetto di una categoria, seleziona l’opzione dedicata.</p>
                 </div>
             </div>
 
@@ -58,7 +58,7 @@
                     </ul>
 
                     <div class="alert alert-warning mt-3">
-                        <strong>⚠️ Importante:</strong> L'onestà è fondamentale. Non nascondere difetti o problemi: questo crea sfiducia e può portare a segnalazioni.
+                        <strong>Importante:</strong> Non nascondere difetti o problemi: descrivili chiaramente prima di concordare uno scambio.
                     </div>
                 </div>
             </div>
@@ -66,24 +66,24 @@
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4">
                     <h3 class="text-polygonum-primary mb-3">Le foto</h3>
-                    <p><strong>Un'immagine vale più di mille parole:</strong></p>
+                    <p>La foto è obbligatoria per un nuovo Offro e quando si ripubblica un vecchio Offro senza foto. Per un Cerco è facoltativa.</p>
                     <ul>
                         <li>Scatta foto in buona luce, preferibilmente naturale</li>
-                        <li>Mostra l'oggetto da più angolazioni</li>
+                        <li>Scegli una foto reale che mostri bene l’oggetto; descrivi gli aspetti non visibili</li>
                         <li>Evidenzia eventuali difetti o usure</li>
                         <li>Usa uno sfondo neutro e pulito</li>
                         <li>Assicurati che la foto sia a fuoco e ben esposta</li>
                     </ul>
-                    <p class="mb-0"><small class="text-muted">Nota: Le immagini caricate vengono moderate prima di essere pubblicate per garantire la qualità e l'appropriatezza dei contenuti.</small></p>
+                    <p class="mb-0"><small class="text-muted">La foto viene moderata prima di essere mostrata. Se manca o è in revisione, al suo posto compare l’icona della categoria.</small></p>
                 </div>
             </div>
 
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4">
-                    <h3 class="text-polygonum-primary mb-3">Categoria e prezzo stimato</h3>
+                    <h3 class="text-polygonum-primary mb-3">Categoria e fascia di valore</h3>
                     <p><strong>Seleziona la categoria corretta:</strong> Questo aiuta gli altri utenti a trovare il tuo annuncio nelle ricerche filtrate.</p>
 
-                    <p><strong>Indica un prezzo stimato realistico:</strong> Il prezzo serve come riferimento per scambi equi. Cerca online il valore di mercato dell'oggetto usato e indica un prezzo onesto. Questo facilita il matching con oggetti di valore simile.</p>
+                    <p><strong>Scegli la fascia di valore:</strong> Confronta oggetti simili sul mercato dell’usato e scegli la fascia più realistica. Non devi inserire un importo. Puoi indicare anche una seconda fascia adiacente. Questo aiuta a trovare combinazioni alla pari. <a href="{% url 'guida_valore' %}">Leggi la guida alle fasce</a>.</p>
                 </div>
             </div>
 
@@ -94,7 +94,7 @@
                     <ul>
                         <li><strong>A mano:</strong> Incontro di persona, ideale per oggetti ingombranti o fragili. Indica una distanza massima se preferisci.</li>
                         <li><strong>Spedizione:</strong> Comodo per oggetti piccoli/medi. Concordate preventivamente chi paga le spese.</li>
-                        <li><strong>Entrambi:</strong> Massima flessibilità, aumenta le possibilità di trovare un match.</li>
+                        <li><strong>Entrambi:</strong> Disponibilità sia allo scambio a mano sia alla spedizione. Concorda comunque le condizioni con gli altri utenti.</li>
                     </ul>
                 </div>
             </div>
@@ -104,7 +104,7 @@
                     <h3 class="text-polygonum-primary mb-3">Checklist finale</h3>
                     <div class="form-check mb-2">
                         <input class="form-check-input" type="checkbox" disabled>
-                        <label class="form-check-label">Titolo specifico con marca e modello</label>
+                        <label class="form-check-label">Titolo chiaro e coerente con Offro o Cerco</label>
                     </div>
                     <div class="form-check mb-2">
                         <input class="form-check-input" type="checkbox" disabled>
@@ -124,7 +124,7 @@
                     </div>
                     <div class="form-check mb-2">
                         <input class="form-check-input" type="checkbox" disabled>
-                        <label class="form-check-label">Fascia di prezzo realistica</label>
+                        <label class="form-check-label">Fascia di valore realistica</label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" disabled>
@@ -134,7 +134,7 @@
             </div>
 
             <div class="text-center mt-4">
-                <a href="{% url 'crea_annuncio' %}" class="btn btn-primary btn-lg">Crea il tuo Annuncio</a>
+                <a href="{% url 'crea_annuncio' %}" class="btn btn-primary btn-lg">Pubblica annuncio</a>
             </div>
         </div>
     </div>

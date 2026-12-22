@@ -80,7 +80,27 @@
 .pg-chain-library-feedback { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 10px; background: #eef4ff; border: 1px solid #d6e4ff; border-radius: 8px; font-size: 13px; }
 .pg-chain-library-empty { padding: 20px; text-align: center; }
 .pg-chain-library-empty a { font-size: 14px; }
+.pg-group-chat-icon { color: var(--pg-blue-dark) !important; }
+.pg-group-chat-background { background: var(--pg-blue-dark) !important; color: white !important; }
+.pg-view-chain-button { color: var(--pg-blue-dark) !important; border-color: var(--pg-blue-dark) !important; }
+.pg-view-chain-button:hover { background: var(--pg-blue-dark) !important; color: white !important; }
+.pg-chain-name-editor { min-width: 0; padding: 5px 10px; }
+.pg-chain-name-line { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.pg-chain-number { font-size: 12px; color: var(--pg-muted); font-weight: 650; }
+.pg-chain-pencil { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 6px; background: transparent; color: var(--pg-blue-dark); }
+.pg-chain-pencil:hover, .pg-chain-pencil[aria-expanded=true] { background: var(--pg-blue-soft); }
+.pg-chain-personal-name { font-size: 14px; color: var(--pg-navy); min-width: 0; overflow-wrap: anywhere; }
+.pg-chain-name-editor form { display: grid; gap: 3px; margin: 0 0 6px; }
+.pg-chain-name-editor form[hidden] { display: none !important; }
+.pg-mpage-chat .pg-chain-name-editor { padding: 0; }
+.pg-chain-withdraw { margin: 8px 0 0; }
+.pg-active-filter-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; background: var(--pg-blue); color: #fff; font-size: 11px; font-weight: 750; border-radius: 6px; margin-left: 4px; }
+.polygonum-main article.pg-my-chain-shell { width: 100%; max-width: none; margin-inline: 0; min-width: 0; }
+.pg-my-chain-shell .pg-chain-name-editor { border-bottom: 1px solid #dfe6f1; }
 @media (max-width: 767.98px) {
+    .pg-chain-pencil { width: 44px; height: 44px; }
+    .pg-chain-name-editor .form-control { font-size: 16px; }
+    .pg-chain-withdraw .btn { min-height: 44px; }
     .pg-chain-library-header { margin-bottom: 10px; }
     .pg-chain-library-header .page-title { font-size: 30px !important; line-height: 1.1; color: #101c3f; font-weight: 800; letter-spacing: -.04em; }
     .pg-chain-library-header .page-subtitle { font-size: 13px; color: #556073; }

@@ -178,8 +178,12 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(response => response.json())
         .then(data => {
             card.dataset.hasActiveProposal = data.has_proposta ? 'true' : 'false';
+            card.dataset.proposalId = data.proposta_id || '';
             renderChainSelection(card, data.selezione_annunci);
-            if (!data.has_proposta) return;
+            if (!data.has_proposta) {
+                if (data.has_proposta === false) resetChainInterestState(card);
+                return;
+            }
             const badges = card.querySelectorAll('.badge-interessati');
             const buttons = card.querySelectorAll('.btn-mi-interessa');
             badges.forEach(badge => {
@@ -192,11 +196,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     btn.innerHTML = '<i class="fas fa-check me-1"></i>Interessato';
                     btn.classList.add('interested');
                 });
+            } else {
+                buttons.forEach(btn => {
+                    btn.innerHTML = '<i class="fas fa-heart me-1"></i>Mi interessa';
+                    btn.classList.remove('interested');
+                });
             }
         })
         .catch(error => console.error('Errore nel caricare stato proposta:', error));
     });
 });
 </script>
-<script src="{% static 'js/chain-proposals.js' %}?v=20261220b"></script>
+<script src="{% static 'js/chain-proposals.js' %}?v=20261222"></script>
 {% endblock %}

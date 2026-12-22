@@ -21,7 +21,7 @@
                         <i class="fas fa-list me-2"></i>Tutti gli Annunci
                     </a>
                     <a href="{% url 'crea_annuncio' %}" class="btn btn-primary btn-lg d-flex align-items-center justify-content-center">
-                        <i class="fas fa-plus me-2"></i>Crea Nuovo Annuncio
+                        <i class="fas fa-plus me-2"></i>Pubblica annuncio
                     </a>
                 </div>
             </div>
@@ -189,13 +189,13 @@
                 <div class="bg-light rounded-3 p-5 mx-auto" style="max-width: 500px;">
                     <i class="fas fa-inbox fa-3x text-muted mb-4"></i>
                     <h4 class="text-muted mb-3">Nessun annuncio trovato</h4>
-                    <p class="text-muted mb-4">Non hai ancora creato annunci o non ci sono annunci che corrispondono ai tuoi filtri.</p>
+                    <p class="text-muted mb-4">Non hai ancora pubblicato annunci o non ci sono annunci che corrispondono ai tuoi filtri.</p>
                     <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
                         <a href="{% url 'miei_annunci' %}" class="btn btn-outline-secondary">
                             <i class="fas fa-times me-2"></i>Rimuovi filtri
                         </a>
                         <a href="{% url 'crea_annuncio' %}" class="btn btn-primary">
-                            <i class="fas fa-plus me-2"></i>Crea il tuo primo annuncio
+                            <i class="fas fa-plus me-2"></i>Pubblica il tuo primo annuncio
                         </a>
                     </div>
                 </div>

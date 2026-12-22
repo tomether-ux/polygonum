@@ -40,6 +40,7 @@ from .models import (
     Annuncio,
     CatenaNascosta,
     CicloScambio,
+    NomeCatenaPersonale,
     PropostaCatena,
     RispostaProposta,
 )
@@ -345,9 +346,9 @@ def crea_annuncio(request):
 
             # Messaggio diverso se l'annuncio ha immagine in moderazione
             if annuncio.immagine and annuncio.moderation_status == 'pending':
-                messages.warning(request, '⏳ Annuncio creato! L\'immagine è in attesa di moderazione. L\'annuncio è visibile ma l\'immagine sarà mostrata dopo l\'approvazione.')
+                messages.warning(request, 'Annuncio pubblicato! L’immagine è in attesa di moderazione e sarà mostrata dopo l’approvazione.')
             else:
-                messages.success(request, '✅ Annuncio creato e pubblicato con successo!')
+                messages.success(request, 'Annuncio pubblicato con successo!')
 
             return redirect('lista_annunci')
     else:
@@ -381,7 +382,7 @@ def modifica_annuncio(request, annuncio_id):
         messages.warning(
             request,
             'Hai già utilizzato le 3 modifiche disponibili per questo annuncio. '
-            'Per cambiare ancora i contenuti devi creare un nuovo annuncio.',
+            'Per cambiare ancora i contenuti devi pubblicare un nuovo annuncio.',
         )
         return redirect('profilo_utente', username=request.user.username)
 
@@ -727,6 +728,7 @@ def catene_scambio(request):
     }
     chain_filter_context = {
         'chain_filters_server': True,
+        'chain_active_filter_count': sum(quick_filters.values()) + int(bool(annuncio_selezionato)) + int(bool(tipo_catena_selezionato)),
         'chain_include_synonyms': quick_filters['include_synonyms'],
         'chain_exact_matches': quick_filters['exact_only'],
         'chain_equal_only': quick_filters['equal_only'],
@@ -1157,9 +1159,7 @@ def catene_scambio(request):
             str(cid) for cid in RispostaProposta.objects.filter(
                 utente=request.user,
                 risposta='interessato',
-                proposta__stato__in=ACTIVE_CHAIN_PROPOSAL_STATES,
-                proposta__data_scadenza__gt=timezone.now()  # Solo proposte non scadute
-            ).values_list('proposta__ciclo_id', flat=True)
+            ).filter(Q(proposta__stato='tutti_interessati') | Q(proposta__stato='in_attesa', proposta__data_scadenza__gt=timezone.now())).values_list('proposta__ciclo_id', flat=True)
         )
 
     # SALVA IN SESSIONE: Catene caricate con successo
@@ -1318,9 +1318,7 @@ def catene_community(request):
         str(cid) for cid in RispostaProposta.objects.filter(
             utente=request.user,
             risposta='interessato',
-            proposta__stato__in=ACTIVE_CHAIN_PROPOSAL_STATES,
-            proposta__data_scadenza__gt=timezone.now()
-        ).values_list('proposta__ciclo_id', flat=True)
+        ).filter(Q(proposta__stato='tutti_interessati') | Q(proposta__stato='in_attesa', proposta__data_scadenza__gt=timezone.now())).values_list('proposta__ciclo_id', flat=True)
     )
 
     # Renderizza la regione risultati e mettila in cache (riusata fino al prossimo "Aggiorna")
@@ -3396,10 +3394,10 @@ def chat_conversazione(request, conversazione_id):
         if ciclo:
             proposta = PropostaCatena.objects.filter(
                 ciclo=ciclo,
-                stato__in=['tutti_interessati', 'completata']
+                stato__in=['tutti_interessati', 'completata', 'annullata', 'rifiutata']
             ).order_by('-data_creazione').first()
 
-        if proposta:
+        if proposta and proposta.stato in ('tutti_interessati', 'completata'):
             # Valutazioni già date dall'utente corrente in questa catena
             mie_valutazioni = {
                 v.valutato_id: v
@@ -3517,7 +3515,7 @@ def dettaglio_catena(request, catena_id):
         if not isinstance(ciclo.users, list) or request.user.pk not in ciclo.users:
             raise Http404
         proposta = PropostaCatena.objects.filter(
-            ciclo=ciclo, stato__in=['tutti_interessati', 'completata'],
+            ciclo=ciclo, stato__in=['tutti_interessati', 'completata', 'annullata', 'rifiutata'],
         ).order_by('-data_creazione').first()
         if proposta is None:
             raise Http404
@@ -3533,7 +3531,7 @@ def dettaglio_catena(request, catena_id):
             'phone_me': next((row for row in rows if row['user'] == request.user), None),
             'phone_receiver': next((row['receiver'] for row in exchanges if row['giver'] == request.user), None),
             'phone_chain_size': ciclo.lunghezza,
-            'phone_chain_status': 'Conclusa' if proposta.stato == 'completata' else 'In corso',
+            'phone_chain_status': {'completata': 'Conclusa', 'tutti_interessati': 'In corso', 'annullata': 'Annullata', 'rifiutata': 'Annullata'}[proposta.stato],
             'phone_chat_id': chat.pk,
             'phone_created': proposta.data_creazione,
             'phone_activator': proposta.iniziatore,
@@ -3709,6 +3707,75 @@ def invia_messaggio_da_annuncio(request):
 
 # === SISTEMA PROPOSTE CATENE MVP ===
 
+def _cancel_chain_proposal_locked(proposta, risposta, actor, *, state='annullata'):
+    """Cancel this proposal under the cycle/proposal locks; keep chat/history."""
+    risposta.risposta = 'non_interessato'
+    risposta.data_risposta = timezone.now()
+    risposta.save(update_fields=['risposta', 'data_risposta'])
+    proposta.stato = state
+    proposta.save(update_fields=['stato', 'data_ultimo_aggiornamento'])
+    cycle_id = proposta.ciclo_id
+    chat = Conversazione.objects.filter(
+        tipo='gruppo', attiva=True, nome=f'Catena di scambio #{cycle_id}',
+        catena_scambio_id=str(cycle_id), utenti=actor,
+    ).order_by('pk').first()
+    message = f'{actor.username} ha ritirato la partecipazione. La proposta di catena #{cycle_id} è stata annullata per tutti.'
+    if chat:
+        Messaggio.objects.create(conversazione=chat, mittente=actor, contenuto=message, is_sistema=True)
+        Conversazione.objects.filter(pk=chat.pk).update(ultimo_messaggio=timezone.now())
+    url = reverse('chat_conversazione', args=[chat.pk]) if chat else reverse('mie_proposte_catene')
+    Notifica.objects.bulk_create([
+        Notifica(utente=participant, tipo='proposta_rifiutata', titolo=f'Catena #{cycle_id} annullata',
+                 messaggio=message, utente_collegato=actor, url_azione=url)
+        for participant in proposta.get_utenti_coinvolti().exclude(pk=actor.pk)
+    ])
+
+
+@login_required
+@require_POST
+def ritira_interesse_catena(request, proposta_id):
+    """Explicit, proposal-specific withdrawal from Le mie catene."""
+    reference = get_object_or_404(PropostaCatena.objects.only('ciclo_id'), pk=proposta_id)
+    with transaction.atomic():
+        ciclo = get_object_or_404(CicloScambio.objects.select_for_update(), pk=reference.ciclo_id)
+        if request.user.pk not in ciclo.users:
+            raise Http404
+        proposta = get_object_or_404(PropostaCatena.objects.select_for_update(), pk=proposta_id, ciclo=ciclo)
+        risposta = get_object_or_404(RispostaProposta.objects.select_for_update(), proposta=proposta, utente=request.user)
+        if (proposta.stato not in ACTIVE_CHAIN_PROPOSAL_STATES or risposta.risposta != 'interessato'
+                or (proposta.stato == 'in_attesa' and proposta.data_scadenza and proposta.is_scaduta())):
+            messages.info(request, 'Questa proposta non è più attiva oppure non risulti interessato.')
+        else:
+            _cancel_chain_proposal_locked(proposta, risposta, request.user)
+            messages.success(request, 'Interesse ritirato. La proposta è stata annullata per tutti i partecipanti.')
+    return redirect('mie_proposte_catene')
+
+
+@login_required
+@require_POST
+def rinomina_catena(request, ciclo_id):
+    ciclo = get_object_or_404(CicloScambio, pk=ciclo_id)
+    if not isinstance(ciclo.users, list) or request.user.pk not in ciclo.users:
+        raise Http404
+    nome = ' '.join(request.POST.get('nome', '').split())
+    chat_id = request.POST.get('chat_id', '')
+    chat = None
+    if chat_id.isascii() and chat_id.isdigit() and len(chat_id) < 19:
+        chat = Conversazione.objects.filter(pk=int(chat_id), tipo='gruppo', attiva=True, utenti=request.user,
+            nome=f'Catena di scambio #{ciclo.pk}', catena_scambio_id=str(ciclo.pk)).first()
+    if len(nome) > 60:
+        messages.error(request, 'Il nome può contenere al massimo 60 caratteri.')
+    elif nome:
+        NomeCatenaPersonale.objects.update_or_create(utente=request.user, ciclo=ciclo, defaults={'nome': nome})
+        messages.success(request, 'Nome personale salvato. Lo vedi soltanto tu.')
+    else:
+        NomeCatenaPersonale.objects.filter(utente=request.user, ciclo=ciclo).delete()
+        messages.success(request, 'Nome personale rimosso.')
+    if chat:
+        return redirect('chat_conversazione', conversazione_id=chat.pk)
+    return redirect('mie_proposte_catene')
+
+
 @login_required
 @require_POST
 def proponi_catena(request, ciclo_id):
@@ -3747,13 +3814,15 @@ def proponi_catena(request, ciclo_id):
 
             proposta = (
                 PropostaCatena.objects.select_for_update()
-                .filter(
-                    ciclo=ciclo,
-                    stato__in=ACTIVE_CHAIN_PROPOSAL_STATES,
-                    data_scadenza__gt=timezone.now(),
+                .filter(ciclo=ciclo).filter(
+                    Q(stato='tutti_interessati') | Q(stato='in_attesa', data_scadenza__gt=timezone.now())
                 )
                 .first()
             )
+
+            withdraw = payload.get('ritira_interesse') is True
+            if withdraw and (not proposta or str(payload.get('proposta_id')) != str(proposta.pk)):
+                return JsonResponse({'success': False, 'error': 'La proposta non è più quella che stai visualizzando. Aggiorna la pagina.'}, status=409)
 
             if not proposta:
                 try:
@@ -3814,26 +3883,23 @@ def proponi_catena(request, ciclo_id):
             )
 
             if risposta_obj and risposta_obj.risposta == 'interessato':
-                risposta_obj.risposta = 'non_interessato'
-                risposta_obj.data_risposta = timezone.now()
-                risposta_obj.save(update_fields=['risposta', 'data_risposta'])
-
-                if proposta.iniziatore_id == request.user.id:
-                    proposta.stato = 'annullata'
-                    proposta.save(update_fields=[
-                        'stato',
-                        'data_ultimo_aggiornamento',
-                    ])
+                if not withdraw:
+                    return JsonResponse({'success': False, 'requires_withdrawal_confirmation': True,
+                        'proposta_id': proposta.pk, 'error': 'Conferma il ritiro dell’interesse.'}, status=409)
+                _cancel_chain_proposal_locked(proposta, risposta_obj, request.user)
 
                 return JsonResponse({
                     'success': True,
                     'action': 'removed',
-                    'message': 'Interesse rimosso',
-                    'count_interessati': proposta.get_count_interessati(),
+                    'message': 'Proposta annullata per tutti',
+                    'count_interessati': 0,
                     'count_totale': proposta.get_count_totale(),
                     'selezione_annunci': proposta.selezione_annunci,
-                    'proposal_active': proposta.stato in ACTIVE_CHAIN_PROPOSAL_STATES,
+                    'proposal_active': False,
                 })
+
+            if withdraw:
+                return JsonResponse({'success': False, 'error': 'Non risulti più interessato a questa proposta.'}, status=409)
 
             if payload.get('alla_pari') is True:
                 try:
@@ -3909,6 +3975,7 @@ def proponi_catena(request, ciclo_id):
                 'tutti_interessati': tutti_interessati,
                 'selezione_annunci': proposta.selezione_annunci,
                 'proposal_active': True,
+                'proposta_id': proposta.pk,
             }
             if conversazione:
                 response_data.update({
@@ -3961,6 +4028,11 @@ def rispondi_proposta_catena(request, proposta_id):
                 utente=request.user,
             )
 
+            if proposta.stato not in ACTIVE_CHAIN_PROPOSAL_STATES or (
+                proposta.stato == 'in_attesa' and proposta.data_scadenza and proposta.is_scaduta()
+            ):
+                return JsonResponse({'success': False, 'error': 'Questa proposta non è più attiva.'}, status=409)
+
             risposta_cambiata = risposta_obj.risposta != azione
             if risposta_cambiata:
                 risposta_obj.risposta = azione
@@ -4012,23 +4084,7 @@ def rispondi_proposta_catena(request, proposta_id):
                 count_totale = proposta.get_count_totale()
                 message = 'Proposta rifiutata'
                 if risposta_cambiata:
-                    proposta.stato = 'rifiutata'
-                    proposta.save(update_fields=[
-                        'stato',
-                        'data_ultimo_aggiornamento',
-                    ])
-
-                    from .notifications import notifica_risposta_proposta
-                    utenti = proposta.get_utenti_coinvolti().exclude(
-                        id=request.user.id
-                    )
-                    for utente in utenti:
-                        notifica_risposta_proposta(
-                            utente,
-                            proposta,
-                            request.user,
-                            False,
-                        )
+                    _cancel_chain_proposal_locked(proposta, risposta_obj, request.user, state='rifiutata')
 
             return JsonResponse({
                 'success': True,
@@ -4199,10 +4255,8 @@ def stato_proposta_catena(request, ciclo_id):
 
     try:
         # Cerca proposta per questa catena (solo NON scadute)
-        proposta = PropostaCatena.objects.filter(
-            ciclo=ciclo,
-            stato__in=ACTIVE_CHAIN_PROPOSAL_STATES,
-            data_scadenza__gt=timezone.now()  # Solo proposte non scadute
+        proposta = PropostaCatena.objects.filter(ciclo=ciclo).filter(
+            Q(stato='tutti_interessati') | Q(stato='in_attesa', data_scadenza__gt=timezone.now())
         ).first()
 
         if not proposta:
@@ -4229,8 +4283,8 @@ def stato_proposta_catena(request, ciclo_id):
             'count_interessati': proposta.get_count_interessati(),
             'count_totale': proposta.get_count_totale(),
             'mia_risposta': mia_risposta,
-            'giorni_scadenza': proposta.giorni_alla_scadenza() if proposta.data_scadenza else None,
-            'data_scadenza': proposta.data_scadenza.isoformat() if proposta.data_scadenza else None,
+            'giorni_scadenza': proposta.giorni_alla_scadenza() if proposta.stato == 'in_attesa' and proposta.data_scadenza else None,
+            'data_scadenza': proposta.data_scadenza.isoformat() if proposta.stato == 'in_attesa' and proposta.data_scadenza else None,
             'selezione_annunci': proposta.selezione_annunci,
         })
 
@@ -4279,6 +4333,9 @@ def mie_proposte_catene(request):
         risposta__in=['interessato', 'in_attesa']
     ).select_related('proposta', 'proposta__ciclo', 'proposta__iniziatore')
     mie_risposte = list(mie_risposte)
+    nomi_personali = dict(NomeCatenaPersonale.objects.filter(
+        utente=request.user, ciclo_id__in={row.proposta.ciclo_id for row in mie_risposte},
+    ).values_list('ciclo_id', 'nome'))
     chat_ids = {}
     for chat_id, cycle_id in Conversazione.objects.filter(
         utenti=request.user, tipo='gruppo', attiva=True,
@@ -4401,6 +4458,11 @@ def mie_proposte_catene(request):
         catene_info.append({
             'proposta': proposta,
             'ciclo': ciclo,
+            'nome_personale': nomi_personali.get(ciclo.pk, ''),
+            'puo_ritirare': (
+                risposta.risposta == 'interessato' and proposta.stato in ACTIVE_CHAIN_PROPOSAL_STATES
+                and (proposta.stato == 'tutti_interessati' or not scaduta)
+            ),
             'exchanges': exchanges,
             'participant_rows': participant_rows,
             'phone_rows': _phone_chain_order(participant_rows, request.user.pk),
@@ -4417,14 +4479,14 @@ def mie_proposte_catene(request):
             'percentuale': percentuale,
             'stato_display': stato_display,
             'stato_class': stato_class,
-            'giorni_scadenza': proposta.giorni_alla_scadenza() if proposta.data_scadenza else None,
+            'giorni_scadenza': proposta.giorni_alla_scadenza() if proposta.stato == 'in_attesa' and proposta.data_scadenza else None,
             'stato_ordinamento': 0 if proposta.stato == 'tutti_interessati' else (1 if proposta.stato == 'in_attesa' else 2)
         })
 
     # Ordina per stato (tutti_interessati, in_attesa, altro) e poi per data creazione
     catene_info.sort(key=lambda x: (x['stato_ordinamento'], -x['proposta'].data_creazione.timestamp()))
     phone_catene_info = catene_info
-    catene_info = [row for row in phone_catene_info if not row['phone_history_only']]
+    catene_info = [row for row in phone_catene_info if not row['phone_history_only'] or row['phone_state'] == 'active']
 
     # Raggruppa per numero di partecipanti (per il layout con poligoni)
     catene_2 = [c for c in catene_info if c['count_totale'] == 2]
@@ -4452,7 +4514,7 @@ def mie_proposte_catene(request):
 
 def pricing(request):
     """Mostra il piano gratuito attualmente disponibile."""
-    return render(request, 'scambi/pricing.html')
+    return render(request, 'scambi/pricing.html', {'limite_annunci': UserProfile.MAX_ANNUNCI_ATTIVI_PER_TIPO})
 
 
 def regolamento(request):
@@ -4786,7 +4848,8 @@ def contatti(request):
 
 def faq(request):
     """Pagina FAQ - Domande Frequenti"""
-    return render(request, 'scambi/faq.html')
+    from .info_content import faq_sections
+    return render(request, 'scambi/faq.html', {'faq_sections': faq_sections()})
 
 def guida_catene_scambio(request):
     """Guida alle Catene di Scambio"""

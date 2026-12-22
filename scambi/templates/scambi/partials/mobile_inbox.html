@@ -4,7 +4,7 @@
   <div class="pg-m-rows">
     {% for chat in conversazioni %}
     <a class="pg-m-row pg-m-thread{% if chat.phone_unread %} pg-m-unread{% endif %}" href="{% url 'chat_conversazione' chat.id %}">
-      <span class="pg-m-avatar" aria-hidden="true">{% if chat.tipo == 'gruppo' %}<i class="fas fa-users"></i>{% else %}{{ chat.display_name|slice:":1"|upper }}{% endif %}</span>
+      <span class="pg-m-avatar{% if chat.tipo == 'gruppo' %} pg-group-chat-background{% endif %}" aria-hidden="true">{% if chat.tipo == 'gruppo' %}<i class="fas fa-users"></i>{% else %}{{ chat.display_name|slice:":1"|upper }}{% endif %}</span>
       <span class="pg-m-row-copy">
         <strong>{{ chat.display_name }}</strong>
         {% if chat.display_exchange %}<small>{{ chat.display_exchange }}</small>{% endif %}

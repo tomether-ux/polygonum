@@ -5,6 +5,18 @@
     const all = (root, selector) => Array.from(root.querySelectorAll(selector));
     const csrf = form => form.querySelector('[name="csrfmiddlewaretoken"]')?.value || '';
 
+    all(document, '[data-pg-chain-name]').forEach(editor => {
+        const toggle = editor.querySelector('[data-pg-name-toggle]');
+        const form = editor.querySelector('[data-pg-name-form]');
+        function setOpen(open) {
+            form.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+            if (open) form.querySelector('input[name="nome"]').focus();
+        }
+        toggle.addEventListener('click', () => setOpen(form.hidden));
+        editor.querySelector('[data-pg-name-cancel]').addEventListener('click', () => { form.reset(); setOpen(false); toggle.focus(); });
+    });
+
     async function post(url, token, body) {
         const response = await fetch(url, {
             method: 'POST',

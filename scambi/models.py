@@ -1046,6 +1046,12 @@ class Notifica(models.Model):
     def __str__(self):
         return f"{self.utente.username} - {self.get_tipo_display()}"
 
+    @property
+    def titolo_menu(self):
+        # Older notification titles carry decorative prefixes. Keep the text
+        # and the original notification, without repeating emoji in the menu.
+        return self.titolo.lstrip(' \t❤️🔗🤝🌱🎉💬✅❌⏰⌛⚠️') or self.titolo
+
     def mark_as_read(self):
         """Segna la notifica come letta"""
         self.letta = True
@@ -1531,6 +1537,17 @@ class CatenaNascosta(models.Model):
 
 
 # === SISTEMA PROPOSTE CATENE MVP ===
+
+class NomeCatenaPersonale(models.Model):
+    """Nome privato di una catena, indipendente dal nome della chat."""
+
+    utente = models.ForeignKey(User, on_delete=models.CASCADE)
+    ciclo = models.ForeignKey(CicloScambio, on_delete=models.CASCADE)
+    nome = models.CharField(max_length=60)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['utente', 'ciclo'], name='unique_nome_catena_personale')]
+
 
 class PropostaCatena(models.Model):
     """

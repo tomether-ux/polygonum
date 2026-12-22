@@ -1,64 +1,17 @@
 <div class="d-md-none pg-phone-page pg-m-info">
-  <div class="pg-info-heading">
-    <h1>Domande frequenti</h1>
-    <p>Risposte rapide su annunci, catene e scambi.</p>
-  </div>
-  <section aria-labelledby="pg-info-trades-title">
-    <h2 id="pg-info-trades-title">Catene e scambi</h2>
+  <div class="pg-info-heading"><h1>Domande frequenti</h1><p>Risposte rapide su annunci, catene e scambi.</p></div>
+  {% for section in faq_sections %}
+  <section aria-labelledby="pg-info-faq-{{ forloop.counter }}">
+    <h2 id="pg-info-faq-{{ forloop.counter }}">{{ section.title }}</h2>
     <div class="pg-info-list">
-      <details name="polygonum-faq-questions" open>
-        <summary><span>Cosa sono le catene di scambio?</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-        <div class="pg-info-answer">
-          <p>Una catena collega più persone. Per esempio, tu offri una chitarra a Luca, Luca offre un libro a Giulia e Giulia ti dà i vinili che cerchi.</p>
-          <p>Così ciascuno riceve ciò che cerca, anche se non c’è uno scambio diretto tra due persone.</p>
-          <a href="{% url 'guida_catene_scambio' %}">Leggi la guida alle catene</a>
-        </div>
+      {% for item in section.questions %}
+      <details name="polygonum-faq-questions"{% if forloop.first and forloop.parentloop.first %} open{% endif %}>
+        <summary><span>{{ item.question }}</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+        <div class="pg-info-answer"><p>{{ item.answer }}</p>{% if item.url %}<a href="{{ item.url }}">{{ item.label }}</a>{% endif %}</div>
       </details>
-      <details name="polygonum-faq-questions">
-        <summary><span>Quando vengono ricalcolate le catene?</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-        <div class="pg-info-answer"><p>Il sistema le ricalcola periodicamente. Se pubblichi un annuncio, potresti dover aspettare il prossimo calcolo prima di vederlo in una catena.</p></div>
-      </details>
-      <details name="polygonum-faq-questions">
-        <summary><span>Cosa significa «Alla pari»?</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-        <div class="pg-info-answer">
-          <p>Tutti gli oggetti effettivamente scambiati condividono almeno una fascia di valore. Non devono avere esattamente lo stesso valore.</p>
-          <a href="{% url 'guida_valore' %}">Consulta le fasce di valore</a>
-        </div>
-      </details>
-      <details name="polygonum-faq-questions">
-        <summary><span>Come posso scambiare in sicurezza?</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-        <div class="pg-info-answer">
-          <p>Gli scambi avvengono tra privati. Se vi incontrate di persona, scegliete un luogo pubblico e controllate le condizioni degli oggetti prima di confermare. Non condividere dati sensibili.</p>
-          <a href="{% url 'consigli_scambi_sicuri' %}">Leggi i consigli per scambi sicuri</a>
-        </div>
-      </details>
+      {% endfor %}
     </div>
   </section>
-  <section aria-labelledby="pg-info-ads-title">
-    <h2 id="pg-info-ads-title">Annunci</h2>
-    <div class="pg-info-list">
-      <details name="polygonum-faq-questions">
-        <summary><span>Posso modificare un annuncio pubblicato?</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-        <div class="pg-info-answer">
-          <p>Sì. Vai su <strong>I miei annunci</strong> e seleziona <strong>Modifica</strong>. Puoi modificare ogni annuncio fino a <strong>3 volte</strong>. Raggiunto il limite, per cambiare ancora qualcosa devi creare un nuovo annuncio.</p>
-          <p>Se cambi la foto, la nuova immagine verrà sottoposta a moderazione.</p>
-        </div>
-      </details>
-      <details name="polygonum-faq-questions">
-        <summary><span>Come disattivo o elimino un annuncio?</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-        <div class="pg-info-answer"><p>In <strong>I miei annunci</strong>, scegli <strong>Disattiva</strong> per rimuoverlo temporaneamente dai risultati o <strong>Elimina</strong> per cancellarlo. Prima di eliminarlo ti verrà chiesta conferma.</p></div>
-      </details>
-      <details name="polygonum-faq-questions">
-        <summary><span>Perché il mio annuncio è in moderazione?</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-        <div class="pg-info-answer">
-          <p>Le immagini vengono controllate prima della pubblicazione. Lo stato «In moderazione» indica che il controllo non è ancora concluso.</p>
-          <a href="{% url 'sistema_moderazione' %}">Come funziona la moderazione</a>
-        </div>
-      </details>
-    </div>
-  </section>
-  <section class="pg-info-contact" aria-labelledby="pg-info-contact-title">
-    <h2 id="pg-info-contact-title">Non hai trovato la risposta?</h2>
-    <a href="{% url 'contatti' %}">Contattaci<i class="fas fa-chevron-right" aria-hidden="true"></i></a>
-  </section>
+  {% endfor %}
+  <section class="pg-info-contact"><h2>Non hai trovato la risposta?</h2><a href="{% url 'contatti' %}">Contattaci<i class="fas fa-chevron-right" aria-hidden="true"></i></a></section>
 </div>

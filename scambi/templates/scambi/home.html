@@ -13,21 +13,11 @@
         </div>
         <p class="pg-home-slogan"><span class="pg-home-slogan-first" style="color:inherit">Save money,</span><br><span class="pg-home-slogan-second">Swap things.</span></p>
         <div class="pg-home-actions">
-            <a class="btn btn-primary btn-lg" href="{% url 'crea_annuncio' %}">Pubblica un annuncio</a>
+            <a class="btn btn-primary btn-lg" href="{% url 'crea_annuncio' %}">Pubblica annuncio</a>
             <a class="btn btn-outline-primary btn-lg" href="{% url 'lista_annunci' %}">Esplora gli annunci</a>
         </div>
     </div>
 </section>
-
-{% if annunci_suggeriti %}
-<section class="pg-section">
-    <div class="pg-section-head">
-        <div><h2>Suggeriti per te</h2></div>
-        <a href="{% url 'lista_annunci' %}" class="text-decoration-none fw-bold">Vedi tutti →</a>
-    </div>
-    {% include 'scambi/partials/home_ad_grid.html' with annunci=annunci_suggeriti|slice:":4" %}
-</section>
-{% endif %}
 
 <section class="pg-section">
     <div class="pg-section-head">
@@ -40,6 +30,16 @@
     <div class="pg-panel p-5 text-center"><h3>Nessun annuncio disponibile</h3><p class="text-muted">Puoi essere il primo a pubblicarne uno.</p></div>
     {% endif %}
 </section>
+
+{% if annunci_suggeriti %}
+<section class="pg-section">
+    <div class="pg-section-head">
+        <div><h2>Suggeriti per te</h2></div>
+        <a href="{% url 'lista_annunci' %}" class="text-decoration-none fw-bold">Vedi tutti →</a>
+    </div>
+    {% include 'scambi/partials/home_ad_grid.html' with annunci=annunci_suggeriti|slice:":4" %}
+</section>
+{% endif %}
 
 <section class="pg-section">
     <div class="pg-category-grid">
@@ -58,7 +58,7 @@
         <div class="pg-panel pg-category-column">
             <h3>Per iniziare</h3>
             <a href="{% url 'come_funziona' %}">Come funziona Polygonum</a>
-            <a href="{% url 'guida_annunci' %}">Crea un buon annuncio</a>
+            <a href="{% url 'guida_annunci' %}">Pubblica un buon annuncio</a>
             <a href="{% url 'guida_valore' %}">Scegli la fascia di valore</a>
             <a href="{% url 'guida_catene_scambio' %}">Scopri le catene</a>
             <a href="{% url 'consigli_scambi_sicuri' %}">Scambia in sicurezza</a>

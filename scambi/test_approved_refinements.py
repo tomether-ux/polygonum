@@ -156,6 +156,6 @@ class ApprovedCategoryAndOrderingTests(TestCase):
         response = self.client.get(reverse('home'))
         self.assertContains(response, 'pg-phone-page pg-phone-ad-grid d-md-none')
         self.assertContains(response, 'pg-mobile-full-menu')
-        self.assertContains(response, '<i class="fas fa-th-large" aria-hidden="true"></i><span>Annunci</span>')
+        self.assertContains(response, '<i class="fas fa-list" aria-hidden="true"></i><span>Annunci</span>')
         self.assertNotContains(response, 'class="dropdown-item" href="/admin/">Amministrazione')
         self.assertNotContains(response, 'class="fascia-badge-small fascia-')

@@ -53,7 +53,7 @@ class MobilePageRolloutTests(TestCase):
         ):
             with self.subTest(page=name):
                 self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200)
-        self.assertContains(public.get(reverse('faq')), '<strong>3 volte</strong>')
+        self.assertContains(public.get(reverse('faq')), '3 volte', count=2)
 
     def test_geographic_search_and_secondary_band(self):
         url = reverse('ricerca_annunci')

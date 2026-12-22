@@ -43,6 +43,14 @@
         });
     }
 
+    window.resetChainInterestState = function (card) {
+        setButtons(card, false, false);
+        card.querySelectorAll('.badge-interessati .count-text').forEach(counter => {
+            counter.textContent = `0/${counter.textContent.split('/').pop()}`;
+        });
+        card.querySelectorAll('.badge-scadenza').forEach(badge => { badge.style.display = 'none'; });
+    };
+
     window.renderChainSelection = function (card, selection) {
         const summary = card.querySelector('.active-chain-selection');
         const linesContainer = card.querySelector('.active-chain-selection-lines');
@@ -137,7 +145,7 @@
         }
     }
 
-    async function submitInterest(card, button, selection) {
+    async function submitInterest(card, button, selection, withdrawProposalId = null) {
         const wasInterested = button.classList.contains('interested');
         setBusy(card);
 
@@ -145,6 +153,10 @@
             ? {}
             : {selezione_annunci: selection};
         body.alla_pari = Boolean(document.getElementById('scambiAllaPari')?.checked);
+        if (withdrawProposalId !== null) {
+            body.ritira_interesse = true;
+            body.proposta_id = withdrawProposalId;
+        }
 
         try {
             const response = await fetch(`/catene/proponi/${card.dataset.cicloId}/`, {
@@ -160,6 +172,13 @@
 
             if (!response.ok || !data.success) {
                 setButtons(card, wasInterested, false);
+                if (data.requires_withdrawal_confirmation && data.proposta_id) {
+                    // A stale "Mi interessa" button must not withdraw a proposal.
+                    card.dataset.proposalId = data.proposta_id;
+                    card.dataset.hasActiveProposal = 'true';
+                    setButtons(card, true, false);
+                    return;
+                }
                 if (data.requires_selection) {
                     openSelection(card, button);
                     return;
@@ -174,6 +193,7 @@
 
             updateBadges(card, data);
             card.dataset.hasActiveProposal = data.proposal_active ? 'true' : 'false';
+            card.dataset.proposalId = data.proposta_id || '';
             window.renderChainSelection(
                 card,
                 data.proposal_active ? data.selezione_annunci : null
@@ -192,7 +212,7 @@
                     }
                 }
             } else {
-                setButtons(card, false, false);
+                window.resetChainInterestState(card);
             }
         } catch (error) {
             console.error('Errore nel registrare l’interesse:', error);
@@ -213,6 +233,16 @@
         const isInterested = button.classList.contains('interested');
         const needsSelection = card.dataset.requiresSelection === 'true';
         const proposalState = card.dataset.hasActiveProposal;
+        if (isInterested) {
+            if (!card.dataset.proposalId) {
+                alert('Attendi l’aggiornamento dello stato della proposta e riprova.');
+                return;
+            }
+            if (confirm('Sei sicuro? Ritirando il tuo interesse annullerai la proposta per tutti i partecipanti.')) {
+                submitInterest(card, button, null, Number(card.dataset.proposalId));
+            }
+            return;
+        }
         if (!isInterested && needsSelection) {
             if (proposalState === 'false') {
                 openSelection(card, button);

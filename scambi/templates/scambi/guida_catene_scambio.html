@@ -1,81 +1,39 @@
 {% extends 'scambi/base.html' %}
-
-{% block title %}Guida alle Catene di Scambio - Polygonum{% endblock %}
-
+{% block title %}Guida alle catene di scambio - Polygonum{% endblock %}
 {% block content %}
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <h1 class="display-4 text-polygonum-primary mb-4">Guida alle Catene di Scambio</h1>
-
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body p-4">
-                    <h3 class="text-polygonum-primary mb-3">Cos'è una catena di scambio?</h3>
-                    <p class="lead">Una catena di scambio è una sequenza di scambi tra più utenti che permette a tutti di ottenere ciò che cercano, anche quando non esiste una corrispondenza diretta.</p>
-
-                    <p>Immagina questa situazione:</p>
-                    <ul>
-                        <li><strong>Mario</strong> ha una chitarra e cerca un laptop</li>
-                        <li><strong>Giulia</strong> ha un laptop e cerca una bicicletta</li>
-                        <li><strong>Luca</strong> ha una bicicletta e cerca una chitarra</li>
-                    </ul>
-
-                    <p>Nessuno di loro può fare uno scambio diretto, ma attraverso una catena di scambio tutti possono essere soddisfatti: Mario dà la chitarra a Luca, Luca dà la bicicletta a Giulia, e Giulia dà il laptop a Mario. Tutti ottengono ciò che cercavano!</p>
-                </div>
-            </div>
-
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body p-4">
-                    <h3 class="text-polygonum-primary mb-3">Come funziona su Polygonum</h3>
-                    <p>Il nostro algoritmo analizza automaticamente tutti gli annunci attivi sulla piattaforma e identifica possibili catene di scambio. Ecco come:</p>
-
-                    <ol>
-                        <li class="mb-3">
-                            <strong>Analisi degli annunci:</strong> Il sistema confronta continuamente tutti gli annunci "Offro" e "Cerco" pubblicati dagli utenti.
-                        </li>
-                        <li class="mb-3">
-                            <strong>Identificazione delle catene:</strong> Quando trova una sequenza compatibile di scambi, crea una proposta di catena.
-                        </li>
-                        <li class="mb-3">
-                            <strong>Visualizzazione:</strong> Le catene trovate vengono mostrate nella sezione "Trova Scambi Possibili", dove puoi vedere tutti i passaggi e gli utenti coinvolti.
-                        </li>
-                        <li class="mb-3">
-                            <strong>Coordinamento:</strong> Sta agli utenti coinvolti coordinarsi tramite messaggi per realizzare effettivamente gli scambi.
-                        </li>
-                    </ol>
-                </div>
-            </div>
-
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body p-4">
-                    <h3 class="text-polygonum-primary mb-3">Come partecipare</h3>
-                    <p>Per aumentare le tue possibilità di trovare catene di scambio vantaggiose:</p>
-
-                    <ul>
-                        <li class="mb-2"><strong>Pubblica più annunci:</strong> Più annunci hai attivi, maggiori sono le possibilità di trovare corrispondenze.</li>
-                        <li class="mb-2"><strong>Sii flessibile:</strong> Considera di accettare oggetti di valore simile anche se non sono esattamente ciò che cercavi inizialmente.</li>
-                        <li class="mb-2"><strong>Controlla regolarmente:</strong> Le catene vengono ricalcolate periodicamente, quindi torna spesso a controllare nuove opportunità.</li>
-                        <li class="mb-2"><strong>Comunica chiaramente:</strong> Quando trovi una catena interessante, contatta subito gli altri utenti per coordinarvi.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body p-4">
-                    <h3 class="text-polygonum-primary mb-3">Suggerimenti pratici</h3>
-                    <p><strong>Coordinarsi con gli altri:</strong> Nelle catene con più di 2 persone, è importante comunicare per decidere l'ordine degli scambi. Ad esempio, potreste accordarvi per incontrarvi tutti insieme in un luogo pubblico.</p>
-
-                    <p><strong>Verificare gli oggetti:</strong> Prima di completare uno scambio in catena, assicurati che tutti gli oggetti siano conformi alle descrizioni negli annunci.</p>
-
-                    <p><strong>Essere affidabili:</strong> Se ti impegni in una catena di scambio, porta a termine il tuo impegno. Altri utenti dipendono da te!</p>
-                </div>
-            </div>
-
-            <div class="alert alert-info">
-                <h5 class="alert-heading">💡 Consiglio</h5>
-                <p class="mb-0">Le catene più lunghe (con più partecipanti) offrono più opportunità ma richiedono maggiore coordinamento. Inizia con catene semplici a 2-3 persone per prendere confidenza con il sistema!</p>
-            </div>
-        </div>
-    </div>
-</div>
+<div class="row justify-content-center"><div class="col-lg-9">
+  <header class="mb-4"><h1 class="page-title">Guida alle catene di scambio</h1><p class="page-subtitle">Non devi necessariamente trovare una persona che vuole esattamente il tuo oggetto e possiede quello che cerchi.</p></header>
+  <section class="pg-panel p-3 p-md-4 mb-3">
+    <h2 class="h4">Uno scambio circolare</h2>
+    <p>Una <strong>Line</strong> collega due persone; una Triangle, Square, Pentagon o Hexagon ne collega rispettivamente tre, quattro, cinque o sei.</p>
+    <p>Per esempio, tu offri una chitarra a Luca, Luca offre un libro a Giulia e Giulia ti dà i vinili che cerchi. Tutti ricevono ciò che hanno chiesto e ciascuno dà il proprio oggetto al partecipante successivo.</p>
+    <p class="mb-0">Nelle catene tradizionali gli oggetti possono appartenere a categorie diverse; in <a href="{% url 'catene_community' %}">Community</a> tutti gli annunci della catena appartengono alla stessa categoria.</p>
+  </section>
+  <section class="pg-panel p-3 p-md-4 mb-3">
+    <h2 class="h4">Come leggere una catena</h2>
+    <p>Nella pagina <a href="{% url 'catene_scambio' %}">Catene di scambio</a> ogni scheda riassume cosa offri, cosa ricevi, il numero di partecipanti e lo stato dell'interesse. Apri Dettagli per vedere i passaggi e le alternative disponibili.</p>
+    <p>Con il filtro Alla pari puoi limitare i risultati alle combinazioni in cui tutti gli oggetti condividono una fascia di valore. Non è richiesta l'identità di valore: <a href="{% url 'guida_valore' %}">scopri come funzionano le fasce</a>.</p>
+    <p class="mb-0">Se una tipologia contiene molte catene, usa Vedi tutte o scegli il tipo tra i filtri. I conteggi tengono conto dei filtri applicati.</p>
+  </section>
+  <section class="pg-panel p-3 p-md-4 mb-3">
+    <h2 class="h4">Scegli se partecipare</h2>
+    <ul>
+      <li><strong>Mi interessa:</strong> comunichi la tua disponibilità agli altri partecipanti. Se sono presenti alternative, scegli la combinazione compatibile.</li>
+      <li><strong>Salva:</strong> conservi privatamente la catena nei Preferiti per rivederla in seguito.</li>
+      <li><strong>Nascondi:</strong> la catena non compare più nei tuoi risultati. Puoi ripristinarla in Le mie catene → Nascoste.</li>
+    </ul>
+    <p class="mb-0">Quando tutti confermano l’interesse, viene aperta una chat di gruppo. In Le mie catene puoi consultare i tuoi scambi e assegnare un nome personale, visibile solo a te. Se ritiri l’interesse prima del completamento, la proposta viene annullata per tutti dopo una conferma.</p>
+  </section>
+  <section class="pg-panel p-3 p-md-4 mb-3">
+    <h2 class="h4">Organizza e concludi lo scambio</h2>
+    <p>Nella chat di gruppo concordate le condizioni degli oggetti, il luogo o la spedizione, il momento degli scambi ed eventuali conguagli. Prima di procedere controlla che tutti abbiano capito cosa devono dare e ricevere.</p>
+    <p>Conferma lo scambio soltanto dopo averlo completato. Quando tutti confermano, si sbloccano le valutazioni reciproche su descrizione dell’oggetto, facilità di comunicazione e velocità nella risposta.</p>
+    <p class="mb-0">Per maggiori precauzioni, consulta i <a href="{% url 'consigli_scambi_sicuri' %}">consigli per scambiare in sicurezza</a>.</p>
+  </section>
+  <section class="pg-panel p-3 p-md-4">
+    <h2 class="h4">Non trovi catene?</h2>
+    <p class="mb-0">Verifica che i tuoi annunci Offro e Cerco siano attivi e che i titoli descrivano gli oggetti. Se sei flessibile su ciò che cerchi, usa richieste meno specifiche o per categoria. Premi Aggiorna quando sono disponibili nuovi risultati: il sistema ricalcola periodicamente, ma non può garantire una corrispondenza.</p>
+  </section>
+  <a class="btn btn-primary mt-3" href="{% url 'catene_scambio' %}">Esplora catene</a>
+</div></div>
 {% endblock %}

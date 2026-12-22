@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Exists, OuterRef
 
-from .models import CicloScambio, Conversazione, Messaggio
+from .models import CicloScambio, Conversazione, Messaggio, NomeCatenaPersonale
 
 
 _CYCLE_NOT_SUPPLIED = object()
@@ -28,7 +28,7 @@ def _announcement_title(value):
     return str(value.get('titolo') or '').strip()
 
 
-def get_conversation_display(conversation, user, cycle=_CYCLE_NOT_SUPPLIED):
+def get_conversation_display(conversation, user, cycle=_CYCLE_NOT_SUPPLIED, personal_names=None):
     """
     Costruisce titolo e riepilogo della chat dal punto di vista dell'utente.
 
@@ -73,6 +73,10 @@ def get_conversation_display(conversation, user, cycle=_CYCLE_NOT_SUPPLIED):
     else:
         display_name = f'Catena a {cycle.lunghezza} partecipanti'
 
+    if personal_names is None:
+        personal_names = dict(NomeCatenaPersonale.objects.filter(utente=user, ciclo=cycle).values_list('ciclo_id', 'nome'))
+    personal_name = personal_names.get(cycle.pk, '')
+
     offer_title = ''
     request_title = ''
     details = cycle.dettagli if isinstance(cycle.dettagli, dict) else {}
@@ -98,7 +102,8 @@ def get_conversation_display(conversation, user, cycle=_CYCLE_NOT_SUPPLIED):
         exchange_parts.append(f'Cerchi: {request_title}')
 
     return {
-        'nome': display_name,
+        'nome': personal_name or display_name,
+        'nome_personale': personal_name,
         'scambio': ' · '.join(exchange_parts),
         'ciclo': cycle,
     }
@@ -113,6 +118,7 @@ def decorate_conversations_for_user(conversations, user):
         if (cycle_id := _conversation_cycle_id(conversation)) is not None
     }
     cycles = CicloScambio.objects.in_bulk(cycle_ids)
+    personal_names = dict(NomeCatenaPersonale.objects.filter(utente=user, ciclo_id__in=cycles).values_list('ciclo_id', 'nome'))
 
     for conversation in conversation_list:
         cycle_id = _conversation_cycle_id(conversation)
@@ -120,6 +126,7 @@ def decorate_conversations_for_user(conversations, user):
             conversation,
             user,
             cycle=cycles.get(cycle_id),
+            personal_names=personal_names,
         )
         conversation.display_name = display['nome']
         conversation.display_exchange = display['scambio']

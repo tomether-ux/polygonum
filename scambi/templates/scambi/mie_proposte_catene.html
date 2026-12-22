@@ -21,6 +21,7 @@
 <div class="pg-chain-list-toolbar"><span>{{ total_catene }} caten{{ total_catene|pluralize:"a,e" }} seguit{{ total_catene|pluralize:"a,e" }}</span>{% include 'scambi/partials/chain_compact_button.html' %}</div>
 {% for catena in catene_info %}
   <article class="modern-chain-card collapsed" data-my-chain>
+    {% include 'scambi/partials/chain_name_editor.html' with cycle_id=catena.ciclo.id personal_name=catena.nome_personale %}
     <button class="chain-card-header pg-my-chain-header" type="button" data-bs-toggle="collapse" data-bs-target="#my-chain-{{ forloop.counter }}" aria-expanded="false">
       <div class="pg-my-chain-main"><span class="pg-my-chain-type">{% if catena.count_totale == 2 %}LINE{% elif catena.count_totale == 3 %}TRIANGLE{% elif catena.count_totale == 4 %}SQUARE{% elif catena.count_totale == 5 %}PENTAGON{% else %}HEXAGON{% endif %}</span><strong>{{ catena.count_totale }} partecipanti</strong><small>Avviata da {{ catena.proposta.iniziatore.username }} · {{ catena.proposta.data_creazione|timesince }} fa</small></div>
       <div class="pg-my-chain-status"><span>{{ catena.count_interessati }}/{{ catena.count_totale }}</span><span class="badge bg-{{ catena.stato_class }}">{{ catena.stato_display }}</span><i class="fas fa-chevron-down"></i></div>
@@ -34,6 +35,7 @@
         {% endfor %}
         </div>
         {% if catena.stato_class == 'success' and catena.percentuale == 100 %}<a href="{% url 'lista_messaggi' %}" class="btn btn-primary btn-sm mt-3">Apri chat di gruppo</a>{% endif %}
+        {% include 'scambi/partials/withdraw_chain_interest.html' %}
       </div>
     </div>
   </article>

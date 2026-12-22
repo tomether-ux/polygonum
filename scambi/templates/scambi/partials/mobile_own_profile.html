@@ -25,7 +25,7 @@
             {% if profilo.premium_scadenza %}<p>Fino al {{ profilo.premium_scadenza|date:"d/m/Y" }}</p>{% endif %}
         {% else %}
             <strong>Account gratuito</strong>
-            <p>Fino a 5 annunci Offro e 5 Cerco.</p>
+            <p>Fino a {{ profilo.MAX_ANNUNCI_ATTIVI_PER_TIPO }} annunci Offro e {{ profilo.MAX_ANNUNCI_ATTIVI_PER_TIPO }} Cerco attivi.</p>
         {% endif %}
     </section>
     <section class="pg-phone-personal" aria-labelledby="pg-phone-personal-title">

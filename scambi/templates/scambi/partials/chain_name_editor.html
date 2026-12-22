@@ -1,0 +1,16 @@
+<div class="pg-chain-name-editor" data-pg-chain-name>
+  <div class="pg-chain-name-line">
+    <span class="pg-chain-number">Catena #{{ cycle_id }}</span>
+    <button type="button" class="pg-chain-pencil" data-pg-name-toggle aria-expanded="false" aria-label="Rinomina catena #{{ cycle_id }} solo per te" title="Rinomina solo per te"><i class="fas fa-pen" aria-hidden="true"></i></button>
+    {% if personal_name and not hide_alias %}<strong class="pg-chain-personal-name">{{ personal_name }}</strong>{% endif %}
+  </div>
+  <form method="post" action="{% url 'rinomina_catena' cycle_id %}" data-pg-name-form hidden>
+    {% csrf_token %}
+    {% if chat_id %}<input type="hidden" name="chat_id" value="{{ chat_id }}">{% endif %}
+    <label class="small d-block mb-1">Nome visibile solo a te
+      <input type="text" name="nome" class="form-control" maxlength="60" value="{{ personal_name|default:'' }}" placeholder="Es. Chitarra per sintetizzatore" autocomplete="off">
+    </label>
+    <small class="text-muted d-block">Lascia vuoto per tornare al nome originale.</small>
+    <div class="d-flex gap-2 mt-2"><button type="submit" class="btn btn-primary btn-sm">Salva</button><button type="button" class="btn btn-outline-secondary btn-sm" data-pg-name-cancel>Annulla</button></div>
+  </form>
+</div>

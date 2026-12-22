@@ -18,7 +18,7 @@
     <link href="{% static 'css/polygonum-redesign.css' %}?v=20261122b" rel="stylesheet">
     <link href="{% static 'css/polygonum-mobile.css' %}?v=20261211" rel="stylesheet" media="(max-width: 767.98px)">
     <link href="{% static 'css/polygonum-mobile-pages.css' %}?v=20261217" rel="stylesheet" media="(max-width: 767.98px)">
-    <link href="{% static 'css/polygonum-refinements.css' %}?v=20261220c" rel="stylesheet">
+    <link href="{% static 'css/polygonum-refinements.css' %}?v=20261222" rel="stylesheet">
     {% block extra_css %}{% endblock %}
 
     <style>
@@ -193,7 +193,7 @@
                                        href="{% url 'notifica_click_redirect' notifica.id %}">
                                         <div class="d-flex justify-content-between align-items-start">
                                             <div class="me-auto">
-                                                <div class="small">{{ notifica.titolo|truncatechars:30 }}</div>
+                                                <div class="small">{{ notifica.titolo_menu|truncatechars:30 }}</div>
                                                 <div class="text-muted small">{{ notifica.data_creazione|timesince }} fa</div>
                                             </div>
                                             {% if not notifica.letta %}
@@ -292,7 +292,7 @@
                     </li>
                     <li class="nav-item d-lg-none">
                         <a class="nav-link text-success fw-bold" href="{% url 'crea_annuncio' %}">
-                            <i class="fas fa-plus me-2"></i>Crea Annuncio
+                            <i class="fas fa-plus me-2"></i>Pubblica annuncio
                         </a>
                     </li>
                     <li class="d-lg-none"><hr class="dropdown-divider border-secondary"></li>
@@ -361,7 +361,7 @@
                                                href="{% url 'notifica_click_redirect' notifica.id %}">
                                                 <div class="d-flex justify-content-between align-items-start">
                                                     <div class="me-auto">
-                                                        <div class="small">{{ notifica.titolo|truncatechars:30 }}</div>
+                                                        <div class="small">{{ notifica.titolo_menu|truncatechars:30 }}</div>
                                                         <div class="text-muted small">{{ notifica.data_creazione|timesince }} fa</div>
                                                     </div>
                                                     {% if not notifica.letta %}
@@ -470,7 +470,7 @@
             <i class="fas fa-home"></i><span>Home</span>
         </a>
         <a href="{% url 'lista_annunci' %}" class="mobile-bottom-link">
-            <i class="fas fa-th-large" aria-hidden="true"></i><span>Annunci</span>
+            <i class="fas fa-list" aria-hidden="true"></i><span>Annunci</span>
         </a>
         <a href="{% url 'crea_annuncio' %}" class="mobile-bottom-publish" aria-label="Pubblica un annuncio">
             <i class="fas fa-plus"></i><span>Pubblica</span>
@@ -505,7 +505,7 @@
                     <h5 class="text-white mb-3">Risorse</h5>
                     <ul class="list-unstyled">
                         <li class="mb-2"><a href="{% url 'guida_catene_scambio' %}" class="text-light text-decoration-none">Guida alle catene di scambio</a></li>
-                        <li class="mb-2"><a href="{% url 'guida_annunci' %}" class="text-light text-decoration-none">Come creare un buon annuncio</a></li>
+                        <li class="mb-2"><a href="{% url 'guida_annunci' %}" class="text-light text-decoration-none">Come pubblicare un buon annuncio</a></li>
                         <li class="mb-2"><a href="{% url 'guida_valore' %}" class="text-light text-decoration-none">Fasce di valore e scambi alla pari</a></li>
                         <li class="mb-2"><a href="{% url 'consigli_scambi_sicuri' %}" class="text-light text-decoration-none">Consigli per scambi sicuri</a></li>
                         <li class="mb-2"><a href="{% url 'lista_annunci' %}" class="text-light text-decoration-none">Categorie disponibili</a></li>
@@ -612,7 +612,7 @@
     </script>
 
     {% if user.is_authenticated %}{% include 'scambi/partials/chain_save_script.html' %}{% endif %}
-    <script defer src="{% static 'js/mobile-pages.js' %}?v=20261220c"></script>
+    <script defer src="{% static 'js/mobile-pages.js' %}?v=20261222"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

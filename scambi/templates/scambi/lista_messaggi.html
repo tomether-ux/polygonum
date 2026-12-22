@@ -34,7 +34,7 @@
                                         <!-- Icona tipo conversazione -->
                                         <div class="me-3">
                                             {% if conversazione.tipo == 'gruppo' %}
-                                                <div class="bg-info rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                                <div class="pg-group-chat-background rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
                                                     <i class="fas fa-users text-white"></i>
                                                 </div>
                                             {% else %}
@@ -48,7 +48,7 @@
                                         <div class="flex-grow-1 overflow-hidden">
                                             <h5 class="mb-1">
                                                 {% if conversazione.tipo == 'gruppo' %}
-                                                    <span class="badge bg-info me-2">Gruppo</span>
+                                                    <span class="badge pg-group-chat-background me-2">Gruppo</span>
                                                 {% endif %}
                                                 {{ conversazione.display_name }}
                                             </h5>
@@ -91,7 +91,7 @@
                         <i class="fas fa-comments fa-4x text-muted mb-3"></i>
                         <h4 class="text-muted">Nessun messaggio</h4>
                         <p class="text-muted">Non hai ancora conversazioni attive.</p>
-                        <p class="text-muted">Puoi iniziare una conversazione visitando il profilo di un utente o attivando una catena di scambio.</p>
+                        <p class="text-muted">Puoi iniziare una conversazione da un annuncio o dal profilo di un utente. Le chat di gruppo si aprono quando tutti i partecipanti confermano l’interesse a una catena.</p>
                         <div class="mt-4">
                             <a href="{% url 'lista_annunci' %}" class="btn btn-primary me-2">
                                 <i class="fas fa-search me-1"></i>Esplora Annunci
@@ -113,11 +113,11 @@
                 <div class="card border-0 shadow-sm bg-light">
                     <div class="card-body text-center">
                         <h5 class="text-polygonum-primary">
-                            <i class="fas fa-link me-2"></i>Catene di Scambio Attivabili
+                            <i class="fas fa-link me-2"></i>Catene di scambio
                         </h5>
-                        <p class="text-muted mb-3">Attiva una catena di scambio per creare automaticamente una chat di gruppo con tutti i partecipanti.</p>
-                        <a href="{% url 'lista_catene_attivabili' %}" class="btn btn-outline-primary">
-                            <i class="fas fa-eye me-1"></i>Vedi Catene Attivabili
+                        <p class="text-muted mb-3">Esprimi interesse per le catene che ti convincono. Quando tutti sono interessati, si apre la chat di gruppo.</p>
+                        <a href="{% url 'catene_scambio' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i>Esplora catene
                         </a>
                     </div>
                 </div>
