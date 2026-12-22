@@ -1,15 +1,15 @@
-<section class="pg-phone-page pg-m-page d-md-none" data-pg-my-chains>
-  <h1 class="pg-phone-title">Le mie catene</h1>
+<section class="pg-phone-page pg-m-page d-md-none" data-pg-my-chains data-pg-compact-scope>
   <p class="pg-m-muted mb-0">Le catene a cui hai dato «Mi interessa».</p>
   {% if catene_info %}
-    <div class="pg-m-title-row"><p class="pg-m-muted mb-0" data-pg-my-count role="status">{{ total_catene }} caten{{ total_catene|pluralize:"a,e" }}</p>
+    <div class="pg-chain-list-toolbar"><p class="pg-m-muted mb-0" data-pg-my-count role="status">{{ total_catene }} caten{{ total_catene|pluralize:"a,e" }}</p> {% include 'scambi/partials/chain_compact_button.html' %}</div>
+    <div class="pg-m-title-row">
       <select class="form-select pg-phone-select" data-pg-chain-status aria-label="Stato della catena">
         <option value="">Tutti gli stati</option><option value="active">In corso</option>
         <option value="pending">In attesa</option><option value="closed">Concluse</option>
       </select>
     </div>
     {% for catena in catene_info %}
-      <details class="pg-m-card pg-m-collapsible" data-pg-my-status="{{ catena.phone_state }}"{% if forloop.first %} open{% endif %}>
+      <details class="pg-m-card pg-m-collapsible" data-pg-my-status="{{ catena.phone_state }}" data-pg-compact-item{% if forloop.first %} open{% endif %}>
         <summary>
           <div class="pg-m-title-row">
             <span><strong>{% include 'scambi/partials/mobile_chain_kind.html' with size=catena.count_totale %}</strong><small> · {{ catena.count_totale }} partecipanti</small></span>

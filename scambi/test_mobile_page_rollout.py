@@ -44,7 +44,7 @@ class MobilePageRolloutTests(TestCase):
                 self.assertContains(response, 'polygonum-mobile-pages.css')
                 self.assertContains(response, 'media="(max-width: 767.98px)"')
         for name in ('catene_community', 'lista_preferiti', 'lista_notifiche', 'lista_messaggi',
-                     'mie_proposte_catene', 'catene_nascoste', 'crea_annuncio', 'modifica_profilo'):
+                     'mie_proposte_catene', 'crea_annuncio', 'modifica_profilo'):
             with self.subTest(page=name):
                 self.assertEqual(self.client.get(reverse(name)).status_code, 200)
         for name, args in (
@@ -88,7 +88,7 @@ class MobilePageRolloutTests(TestCase):
         )
         CatenaNascosta.objects.create(utente=self.user, ciclo=cycle)
         CatenaNascosta.objects.create(utente=self.other, ciclo=cycle)
-        self.assertContains(self.client.get(reverse('catene_nascoste')), 'data-pg-hidden-entry')
+        self.assertContains(self.client.get(reverse('mie_proposte_catene'), {'tab': 'nascoste'}), 'data-pg-hidden-entry')
         response = self.client.post(reverse('ripristina_catena', args=[cycle.pk]), HTTP_X_REQUESTED_WITH='XMLHttpRequest')
         self.assertTrue(response.json()['success'])
         self.assertFalse(CatenaNascosta.objects.filter(utente=self.user, ciclo=cycle).exists())

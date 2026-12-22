@@ -113,3 +113,38 @@ def phone_exchange_steps(chain, viewer_id):
             'matches': pairs,
         })
     return steps
+
+
+def saved_chain_preview(snapshot, viewer):
+    """Display a saved snapshot, even if its live announcements have changed."""
+    def title(value):
+        if isinstance(value, dict):
+            return value.get('titolo') or ''
+        if isinstance(value, str):
+            return value.split(' - offro: ', 1)[-1]
+        return ''
+
+    def safe_list(value):
+        return value if isinstance(value, list) else []
+
+    participants = []
+    offered = received = ''
+    for participant in safe_list(snapshot.get('utenti')):
+        if not isinstance(participant, dict):
+            continue
+        user = participant.get('user')
+        name = user.get('username') if isinstance(user, dict) else user
+        if isinstance(name, str) and name not in participants:
+            participants.append(name)
+    for edge in safe_list(snapshot.get('scambi_opzioni')):
+        if not isinstance(edge, dict):
+            continue
+        options = [option for option in safe_list(edge.get('opzioni')) if isinstance(option, dict)]
+        if not options:
+            continue
+        selected = next((option for option in options if option.get('selezionata')), options[0])
+        if str(edge.get('da_user')) == str(viewer.pk):
+            offered = title(selected.get('offerta'))
+        if str(edge.get('a_user')) == str(viewer.pk):
+            received = title(selected.get('offerta'))
+    return {'participants': participants, 'offered': offered, 'received': received}

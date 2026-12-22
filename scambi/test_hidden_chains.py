@@ -155,7 +155,7 @@ class HiddenChainTests(TestCase):
             ciclo=self.second_cycle,
         )
 
-        response = self.client.get(reverse('catene_nascoste'))
+        response = self.client.get(reverse('catene_nascoste'), follow=True)
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Sintetizzatore')
@@ -174,7 +174,7 @@ class HiddenChainTests(TestCase):
             kwargs={'ciclo_id': self.first_cycle.id},
         ))
 
-        self.assertRedirects(response, reverse('catene_nascoste'))
+        self.assertRedirects(response, f"{reverse('mie_proposte_catene')}?tab=nascoste")
         self.assertFalse(CatenaNascosta.objects.filter(
             utente=self.user,
             ciclo=self.first_cycle,
@@ -182,6 +182,19 @@ class HiddenChainTests(TestCase):
         self.assertTrue(CicloScambio.objects.filter(
             pk=self.first_cycle.pk,
         ).exists())
+
+    def test_hidden_tab_uses_same_page_and_legacy_query_is_preserved(self):
+        CatenaNascosta.objects.create(utente=self.user, ciclo=self.first_cycle)
+        url = reverse('mie_proposte_catene')
+        response = self.client.get(url, {'tab': 'nascoste'})
+        self.assertTemplateUsed(response, 'scambi/mie_proposte_catene.html')
+        self.assertContains(response, 'data-pg-hidden-entry')
+        self.assertContains(response, 'data-pg-compact-item')
+        self.assertContains(response, 'Nascoste</a>')
+        self.assertNotContains(response, f'href="{reverse("catene_nascoste")}"')
+        self.assertNotContains(self.client.get(url), 'data-pg-hidden-entry')
+        legacy = self.client.get(reverse('catene_nascoste'), {'page': 2})
+        self.assertRedirects(legacy, f'{url}?page=2&tab=nascoste', fetch_redirect_response=False)
 
     def test_user_cannot_restore_another_users_hidden_chain(self):
         hidden = CatenaNascosta.objects.create(

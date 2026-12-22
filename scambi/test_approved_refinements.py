@@ -11,13 +11,24 @@ from django.http import HttpResponse
 from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
 
-from .chain_display import filter_and_window_chains, phone_exchange_steps
+from .chain_display import filter_and_window_chains, phone_exchange_steps, saved_chain_preview
 from .chain_preload import invalidate_chain_preload, preload_chain_page
 from .models import Annuncio, Categoria
 from .value_bands import order_by_value_band
 
 
 class ChainPresentationTests(SimpleTestCase):
+    def test_saved_chain_snapshot_matches_incoming_offer(self):
+        preview = saved_chain_preview({
+            'utenti': [{'user': 'giulia'}, {'user': 'luca'}],
+            'scambi_opzioni': [
+                {'da_user': 1, 'a_user': 2, 'opzioni': [{'offerta': 'giulia - offro: Sintetizzatore', 'selezionata': True}]},
+                {'da_user': 2, 'a_user': 1, 'opzioni': [{'offerta': 'luca - offro: Chitarra', 'selezionata': True}]},
+            ],
+        }, SimpleNamespace(pk=1))
+        self.assertEqual(preview, {'participants': ['giulia', 'luca'], 'offered': 'Sintetizzatore', 'received': 'Chitarra'})
+        self.assertEqual(saved_chain_preview({'utenti': 42, 'scambi_opzioni': None}, SimpleNamespace(pk=1))['participants'], [])
+
     def test_filter_before_window_and_page_counts(self):
         chains = [
             {

@@ -50,8 +50,8 @@
 
             <!-- Sezione Catene Preferite (solo per 'Le mie catene') -->
             {% if personalizzato and catene_preferite %}
-            <div class="mb-4">
-                <h2 class="text-primary mb-3">⭐ Le Mie Catene Preferite</h2>
+            <div class="mb-4" data-pg-compact-scope>
+                <div class="pg-chain-list-toolbar"><h2 class="text-primary mb-3">Le Mie Catene Preferite</h2>{% include 'scambi/partials/chain_compact_button.html' %}</div>
 
                 {% for preferita in catene_preferite %}
                 <div class="card mb-3 border-primary">
@@ -75,7 +75,8 @@
                             </button>
                         </div>
                     </div>
-                    <div class="card-body">
+                    <details class="card-body pg-chain-library-details" data-pg-compact-item open>
+                        <summary>Dettagli <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
                         <div class="row">
                             <!-- Sequenza Scambi: nascosta su mobile, visibile da tablet in su -->
                             <div class="col-md-6 d-none d-md-block">
@@ -125,7 +126,7 @@
                                 {% endfor %}
                             </div>
                         </div>
-                    </div>
+                    </details>
                 </div>
                 {% endfor %}
 
@@ -272,8 +273,8 @@
                 <span class="title-badge{% if not personalizzato %} d-none d-md-inline{% endif %}">{{ totale_catene }}</span>
                 {% if not personalizzato %}<span class="pg-phone-chain-count d-md-none">{{ totale_catene }}</span>{% endif %}
             </h2>
-            <button type="button" class="btn btn-outline-secondary btn-sm flex-shrink-0{% if not personalizzato %} d-none d-md-inline-flex{% endif %}" onclick="compactAllChains()"><i class="fas fa-compress-alt me-1"></i>Compatta tutto</button>
-            {% if not personalizzato %}<button type="button" class="pg-phone-compact d-md-none" aria-pressed="false" onclick="compactAllChains(this)">Compatta tutte</button>{% endif %}
+            <button type="button" class="btn btn-outline-secondary btn-sm flex-shrink-0{% if not personalizzato %} d-none d-md-inline-flex{% endif %}" data-chain-compact-all aria-pressed="false" onclick="compactAllChains()">Compatta tutte</button>
+            {% if not personalizzato %}<button type="button" class="pg-phone-compact d-md-none" data-chain-compact-all aria-pressed="false" onclick="compactAllChains()">Compatta tutte</button>{% endif %}
         </div>
 
         <!-- Raggruppamento per numero di partecipanti -->
@@ -546,6 +547,14 @@ function setPhoneChainDetails(card, expanded) {
     });
 }
 
+function updateChainCompactAll() {
+    const closed = !document.querySelector('.chain-group.expanded');
+    document.querySelectorAll('[data-chain-compact-all]').forEach(button => {
+        button.setAttribute('aria-pressed', String(closed));
+        button.textContent = closed ? 'Espandi tutte' : 'Compatta tutte';
+    });
+}
+
 // Toggle collapsible group
 function toggleGroup(groupId, header) {
     const content = document.getElementById(groupId);
@@ -554,12 +563,7 @@ function toggleGroup(groupId, header) {
 
     if (isPhoneChainLayout()) {
         setPhoneChainGroup(header, !group.classList.contains('expanded'));
-        const compact = document.querySelector('.pg-phone-compact');
-        if (compact) {
-            const closed = !document.querySelector('.chain-group.expanded');
-            compact.setAttribute('aria-pressed', String(closed));
-            compact.textContent = closed ? 'Espandi tutte' : 'Compatta tutte';
-        }
+        updateChainCompactAll();
         return;
     }
 
@@ -576,6 +580,7 @@ function toggleGroup(groupId, header) {
         group.classList.add('expanded');
         header.setAttribute('aria-expanded', 'true');
     }
+    updateChainCompactAll();
 }
 
 // Toggle collapsible singola card catena
@@ -598,28 +603,28 @@ function toggleCard(headerEl, evt) {
     }
 }
 
-function compactAllChains(phoneButton) {
-    if (phoneButton && isPhoneChainLayout()) {
-        const expand = phoneButton.getAttribute('aria-pressed') === 'true';
+function compactAllChains() {
+    const expand = !document.querySelector('.chain-group.expanded');
+    if (isPhoneChainLayout()) {
         document.querySelectorAll('.pg-mobile-chains .chain-group-header').forEach(header => {
             setPhoneChainGroup(header, expand);
         });
         document.querySelectorAll('.pg-mobile-chains .modern-chain-card').forEach(card => {
             setPhoneChainDetails(card, expand);
         });
-        phoneButton.setAttribute('aria-pressed', String(!expand));
-        phoneButton.textContent = expand ? 'Compatta tutte' : 'Espandi tutte';
+        updateChainCompactAll();
         return;
     }
-    document.querySelectorAll('.modern-chain-card').forEach(card => card.classList.add('collapsed'));
+    document.querySelectorAll('.modern-chain-card').forEach(card => setPhoneChainDetails(card, expand));
     document.querySelectorAll('.chain-group-content').forEach(content => {
-        content.style.maxHeight = '0px';
-        content.closest('.chain-group').classList.remove('expanded');
+        content.style.maxHeight = expand ? content.scrollHeight + 'px' : '0px';
+        content.closest('.chain-group').classList.toggle('expanded', expand);
         const chevron = content.closest('.chain-group').querySelector('.chevron-icon');
-        if (chevron) chevron.style.transform = 'rotate(0deg)';
+        if (chevron) chevron.style.transform = expand ? 'rotate(180deg)' : 'rotate(0deg)';
         const header = content.closest('.chain-group').querySelector('.chain-group-header');
-        if (header) header.setAttribute('aria-expanded', 'false');
+        if (header) header.setAttribute('aria-expanded', String(expand));
     });
+    updateChainCompactAll();
 }
 
 // NUOVA FUNZIONE: Carica catene dal DB per l'utente corrente
@@ -785,6 +790,7 @@ document.addEventListener('DOMContentLoaded', function() {
             setPhoneChainGroup(header, true);
         });
     }
+    updateChainCompactAll();
     document.querySelectorAll('[data-chain-detail-toggle]').forEach(button => {
         button.addEventListener('click', function () {
             const card = button.closest('.modern-chain-card');
@@ -2357,6 +2363,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 chevron.style.transform = 'rotate(180deg)';
                 chainGroup.classList.add('expanded');
                 header.setAttribute('aria-expanded', 'true');
+                updateChainCompactAll();
                 console.log('📂 Gruppo', groupId, 'aperto automaticamente');
             }
         }

@@ -16,10 +16,12 @@
     {% endfor %}
     <p class="pg-phone-empty" data-pg-ads-empty{% if preferiti %} hidden{% endif %}>Non hai ancora salvato annunci. <a href="{% url 'lista_annunci' %}">Esplora annunci</a></p>
   </div>
-  <div class="pg-m-rows" id="pg-mobile-favorite-chains" data-pg-panel="chains" hidden>
+  <div class="pg-m-rows" id="pg-mobile-favorite-chains" data-pg-panel="chains" data-pg-compact-scope hidden>
     <p class="pg-m-muted mb-0">Salvare una catena non comunica interesse agli altri partecipanti.</p>
+    <div class="pg-chain-list-toolbar"><span>Catene salvate</span>{% include 'scambi/partials/chain_compact_button.html' %}</div>
     {% for saved in catene_salvate %}
-      <div class="pg-m-card pg-m-pad pg-m-title-row" data-saved-chain>
+      <div class="pg-chain-library-card" data-saved-chain>
+        <div class="pg-chain-library-card-head">
         <a class="pg-m-chain-link" href="{% url 'catene_scambio' %}?load=true&amp;ciclo_id={{ saved.catena_data.id_ciclo }}#ciclo-{{ saved.catena_data.id_ciclo }}">
           <strong>{% include 'scambi/partials/mobile_chain_kind.html' with size=saved.catena_data.utenti|length %} · {{ saved.catena_data.utenti|length }} partecipanti</strong>
           <small>Salvata il {{ saved.data_aggiunta|date:"d/m/Y" }}</small>
@@ -27,6 +29,8 @@
         <form method="post" action="{% url 'aggiungi_catena_preferita' %}" data-pg-remove-fav data-cycle-id="{{ saved.catena_data.id_ciclo }}" data-chain-hash="{{ saved.catena_hash }}">
           {% csrf_token %}<button type="submit" class="pg-m-link" aria-label="Rimuovi catena dai salvati">Rimuovi</button>
         </form>
+        </div>
+        {% include 'scambi/partials/saved_chain_details.html' %}
       </div>
     {% endfor %}
     <p class="pg-phone-empty" data-pg-saved-empty{% if catene_salvate %} hidden{% endif %}>Nessuna catena salvata. <a href="{% url 'catene_scambio' %}">Esplora le catene</a></p>

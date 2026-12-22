@@ -35,6 +35,40 @@
         }));
     });
 
+    // Shared controls for the chain lists using native details or Bootstrap
+    // collapse panels. A filtered/removed card is not part of this action.
+    all(document, '[data-pg-compact-scope]').forEach(scope => {
+        const button = scope.querySelector('[data-pg-compact]');
+        if (!button) return;
+        const items = () => all(scope, '[data-pg-compact-item]').filter(item => !item.closest('[hidden]'));
+        const open = item => item.matches('details') ? item.open : item.classList.contains('show');
+        function update() {
+            const available = items();
+            const closed = available.every(item => !open(item));
+            const label = closed ? 'Espandi tutte' : 'Compatta tutte';
+            if (button.hidden !== !available.length) button.hidden = !available.length;
+            if (button.textContent !== label) button.textContent = label;
+            button.setAttribute('aria-pressed', String(closed));
+        }
+        button.addEventListener('click', () => {
+            const available = items();
+            const expand = available.every(item => !open(item));
+            for (const item of available) {
+                if (item.matches('details')) item.open = expand;
+                else {
+                    const collapse = bootstrap.Collapse.getOrCreateInstance(item, {toggle: false});
+                    if (expand) collapse.show(); else collapse.hide();
+                }
+            }
+            update();
+        });
+        scope.addEventListener('toggle', update, true);
+        scope.addEventListener('shown.bs.collapse', update);
+        scope.addEventListener('hidden.bs.collapse', update);
+        new MutationObserver(update).observe(scope, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']});
+        update();
+    });
+
     const myChains = document.querySelector('[data-pg-my-chains]');
     if (myChains) {
         const filter = myChains.querySelector('[data-pg-chain-status]');
@@ -89,13 +123,15 @@
         let count = Number(countLabel.dataset.total);
         function update() {
             countLabel.textContent = count + (count === 1 ? ' catena nascosta' : ' catene nascoste');
-            countLabel.hidden = count === 0;
+            countLabel.hidden = false;
             hidden.querySelector('[data-pg-hidden-empty]').hidden = count !== 0;
+            const pagination = hidden.querySelector('[data-pg-hidden-pagination]');
+            if (pagination) pagination.hidden = count === 0;
             undo.hidden = !last;
         }
         hidden.addEventListener('submit', async event => {
             const form = event.target;
-            if (!form.matches('[data-pg-restore]') || !mobile.matches) return;
+            if (!form.matches('[data-pg-restore]')) return;
             event.preventDefault();
             const button = form.querySelector('button');
             const card = form.closest('[data-pg-hidden-entry]');

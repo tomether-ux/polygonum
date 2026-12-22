@@ -1,23 +1,31 @@
 {% extends 'scambi/base.html' %}
 {% block title %}Le mie catene - Polygonum{% endblock %}
 {% block content %}
-{% include 'scambi/partials/mobile_my_chains.html' with catene_info=phone_catene_info total_catene=phone_catene_info|length %}
-<header class="pg-listing-header d-flex justify-content-between align-items-end gap-3 pg-desktop-copy">
-  <div><div class="pg-eyebrow mb-2">Scambi in corso</div><h1 class="page-title">Le mie catene</h1><p class="page-subtitle mb-0">{{ total_catene }} catena{{ total_catene|pluralize }} seguita{{ total_catene|pluralize:"a,e" }}</p></div>
-  <a href="{% url 'catene_scambio' %}" class="btn btn-primary">Esplora catene</a>
+<header class="pg-chain-library-header">
+  <div><h1 class="page-title">Le mie catene</h1><p class="page-subtitle mb-0">Gestisci le catene che segui e quelle che hai nascosto.</p></div>
+  <a href="{% url 'catene_scambio' %}" class="btn btn-primary d-none d-md-inline-flex">Esplora catene</a>
 </header>
+<nav class="pg-chain-library-tabs" aria-label="Le mie catene">
+  <a href="{% url 'mie_proposte_catene' %}"{% if chains_tab == 'seguite' %} aria-current="page"{% endif %}>Seguite</a>
+  <a href="{% url 'mie_proposte_catene' %}?tab=nascoste"{% if chains_tab == 'nascoste' %} aria-current="page"{% endif %}>Nascoste</a>
+</nav>
+{% if chains_tab == 'nascoste' %}
+{% include 'scambi/partials/mobile_hidden_chains.html' %}
+{% else %}
+{% include 'scambi/partials/mobile_my_chains.html' with catene_info=phone_catene_info total_catene=phone_catene_info|length %}
 
 {% if total_catene == 0 %}
 <div class="pg-panel text-center p-5 pg-desktop-copy"><h2 class="h4">Nessuna catena seguita</h2><p class="text-muted">Quando premi “Mi interessa”, la catena comparirà qui.</p><a href="{% url 'catene_scambio' %}" class="btn btn-outline-primary">Trova una catena</a></div>
 {% else %}
-<div class="pg-my-chains pg-desktop-copy">
+<div class="pg-my-chains pg-desktop-copy" data-pg-compact-scope>
+<div class="pg-chain-list-toolbar"><span>{{ total_catene }} caten{{ total_catene|pluralize:"a,e" }} seguit{{ total_catene|pluralize:"a,e" }}</span>{% include 'scambi/partials/chain_compact_button.html' %}</div>
 {% for catena in catene_info %}
   <article class="modern-chain-card collapsed" data-my-chain>
     <button class="chain-card-header pg-my-chain-header" type="button" data-bs-toggle="collapse" data-bs-target="#my-chain-{{ forloop.counter }}" aria-expanded="false">
       <div class="pg-my-chain-main"><span class="pg-my-chain-type">{% if catena.count_totale == 2 %}LINE{% elif catena.count_totale == 3 %}TRIANGLE{% elif catena.count_totale == 4 %}SQUARE{% elif catena.count_totale == 5 %}PENTAGON{% else %}HEXAGON{% endif %}</span><strong>{{ catena.count_totale }} partecipanti</strong><small>Avviata da {{ catena.proposta.iniziatore.username }} · {{ catena.proposta.data_creazione|timesince }} fa</small></div>
       <div class="pg-my-chain-status"><span>{{ catena.count_interessati }}/{{ catena.count_totale }}</span><span class="badge bg-{{ catena.stato_class }}">{{ catena.stato_display }}</span><i class="fas fa-chevron-down"></i></div>
     </button>
-    <div id="my-chain-{{ forloop.counter }}" class="collapse">
+    <div id="my-chain-{{ forloop.counter }}" class="collapse" data-pg-compact-item>
       <div class="pg-my-chain-body">
         {% if catena.giorni_scadenza is not None %}<div class="small text-muted mb-3"><i class="far fa-clock me-1"></i>{% if catena.giorni_scadenza == 0 %}Scade oggi{% elif catena.giorni_scadenza == 1 %}Scade domani{% else %}Scade tra {{ catena.giorni_scadenza }} giorni{% endif %}</div>{% endif %}
         <div class="pg-my-chain-exchanges">
@@ -31,5 +39,6 @@
   </article>
 {% endfor %}
 </div>
+{% endif %}
 {% endif %}
 {% endblock %}

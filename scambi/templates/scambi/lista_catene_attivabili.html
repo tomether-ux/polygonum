@@ -46,7 +46,8 @@
         <!-- Lista Catene -->
         <div class="col-12">
             {% if catene_attivabili %}
-                <div class="row g-4">
+                <div class="row g-4" data-pg-compact-scope>
+                    <div class="col-12 pg-chain-list-toolbar"><span>Catene attivabili</span>{% include 'scambi/partials/chain_compact_button.html' %}</div>
                     {% for catena in catene_attivabili %}
                         <div class="col-12">
                             <div class="card border-0 shadow-sm card-hover">
@@ -57,6 +58,8 @@
                                                 <i class="fas fa-link me-2"></i>{{ catena.nome }}
                                             </h5>
 
+                                            <details class="pg-chain-library-details" data-pg-compact-item open>
+                                            <summary>Informazioni <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
                                             <p class="text-muted mb-3">{{ catena.descrizione|default:"Catena di scambio multi-utente" }}</p>
 
                                             <!-- Partecipanti -->
@@ -87,6 +90,7 @@
                                                     <i class="fas fa-info-circle me-1"></i>Stato: {{ catena.get_stato_display }}
                                                 </div>
                                             </div>
+                                            </details>
                                         </div>
 
                                         <!-- Azioni -->

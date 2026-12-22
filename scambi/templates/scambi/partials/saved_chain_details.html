@@ -1,0 +1,11 @@
+<details class="pg-chain-library-details" data-pg-compact-item>
+  <summary>Dettagli <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+  {% if saved.preview.offered or saved.preview.received %}
+  <dl class="pg-chain-library-pair mb-2">
+    <div><dt>Offri</dt><dd>{{ saved.preview.offered|default:"—" }}</dd></div>
+    <div><dt>Ricevi</dt><dd>{{ saved.preview.received|default:"—" }}</dd></div>
+  </dl>
+  {% endif %}
+  {% if saved.preview.participants %}<p><strong>Partecipanti</strong><span>{{ saved.preview.participants|join:", " }}</span></p>{% endif %}
+  <a class="pg-chain-compact-button d-inline-flex align-items-center" href="{% url 'catene_scambio' %}?load=true&amp;ciclo_id={{ saved.catena_data.id_ciclo }}#ciclo-{{ saved.catena_data.id_ciclo }}">Apri catena</a>
+</details>

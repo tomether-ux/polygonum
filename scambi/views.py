@@ -20,7 +20,7 @@ from django.conf import settings
 from django.db import transaction
 from django.db.models import Q, Case, When, Value, IntegerField
 from .value_bands import BANDS, chain_is_equal, order_by_value_band
-from .chain_display import phone_exchange_steps
+from .chain_display import phone_exchange_steps, saved_chain_preview
 from .chain_preload import invalidate_chain_preload, preload_chain_page
 from .ratelimit_utils import get_real_ip_for_ratelimit
 from .conversation_services import (
@@ -1732,7 +1732,7 @@ def nascondi_catena(request, ciclo_id):
     if created:
         messages.success(
             request,
-            'Catena nascosta. Puoi ripristinarla dalle impostazioni.',
+            'Catena nascosta. Puoi ripristinarla da Le mie catene → Nascoste.',
         )
     else:
         messages.info(request, 'Questa catena era già nascosta.')
@@ -1755,13 +1755,20 @@ def ripristina_catena(request, ciclo_id):
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return JsonResponse({'success': True})
     messages.success(request, 'Catena ripristinata nei risultati.')
-    return redirect('catene_nascoste')
+    return redirect(f"{reverse('mie_proposte_catene')}?tab=nascoste")
 
 
 @login_required
 @require_http_methods(['GET'])
 def catene_nascoste(request):
-    """Elenca le catene nascoste dall'utente e permette di recuperarle."""
+    """Conserva i vecchi link alla pagina delle catene nascoste."""
+    query = request.GET.copy()
+    query['tab'] = 'nascoste'
+    return redirect(f"{reverse('mie_proposte_catene')}?{query.urlencode()}")
+
+
+def _hidden_chains_context(request):
+    """Dati della scheda Nascoste, sempre limitati all'utente autenticato."""
     from django.contrib.auth.models import User
     from django.core.paginator import Paginator
 
@@ -1832,11 +1839,12 @@ def catene_nascoste(request):
             'phone_offer': phone_offer,
         })
 
-    return render(request, 'scambi/catene_nascoste.html', {
+    return {
         'catene_info': catene_info,
         'pagina': pagina,
         'totale_catene_nascoste': pagina.paginator.count,
-    })
+        'chains_tab': 'nascoste',
+    }
 
 def custom_logout(request):
     """View personalizzata per il logout"""
@@ -2560,12 +2568,16 @@ def lista_preferiti(request):
         annuncio__pubblicato_at__gt=Annuncio.cutoff_scadenza(),
     ).select_related('annuncio', 'annuncio__utente')
 
+    saved_chains = processa_catene_preferite(
+        CatenaPreferita.objects.filter(utente=request.user).order_by('-data_aggiunta')
+    )
+    for saved in saved_chains:
+        saved.preview = saved_chain_preview(saved.catena_data, request.user)
+
     context = {
         'preferiti': preferiti,
         'total_preferiti': preferiti.count(),
-        'catene_salvate': processa_catene_preferite(
-            CatenaPreferita.objects.filter(utente=request.user).order_by('-data_aggiunta')
-        ),
+        'catene_salvate': saved_chains,
     }
 
     return render(request, 'scambi/lista_preferiti.html', context)
@@ -4258,6 +4270,9 @@ def mie_proposte_catene(request):
     Mostra tutte le catene a cui l'utente ha mostrato interesse
     con lo stato di avanzamento dei partecipanti
     """
+    if request.GET.get('tab') == 'nascoste':
+        return render(request, 'scambi/mie_proposte_catene.html', _hidden_chains_context(request))
+
     # Trova tutte le risposte dell'utente dove ha mostrato interesse
     mie_risposte = RispostaProposta.objects.filter(
         utente=request.user,
@@ -4419,6 +4434,7 @@ def mie_proposte_catene(request):
     catene_6 = [c for c in catene_info if c['count_totale'] == 6]
 
     context = {
+        'chains_tab': 'seguite',
         'catene_info': catene_info,
         'phone_catene_info': phone_catene_info,
         'catene_2': catene_2,

@@ -18,13 +18,16 @@
     </div>
 </section>
 
-<section class="pg-panel p-4 mt-4 pg-desktop-copy" id="catene-salvate">
+<section class="pg-panel p-4 mt-4 pg-desktop-copy" id="catene-salvate" data-pg-compact-scope>
     <h2 class="h4">Catene salvate per dopo</h2>
-    <p class="text-muted">Una raccolta privata: salvarle non comunica interesse agli altri partecipanti.</p>
+    <div class="pg-chain-list-toolbar"><p class="text-muted mb-0">Una raccolta privata: salvarle non comunica interesse agli altri partecipanti.</p>{% include 'scambi/partials/chain_compact_button.html' %}</div>
     {% for salvata in catene_salvate %}
-    <div class="d-flex justify-content-between align-items-center gap-3 border-top py-3" data-saved-chain>
+    <div class="pg-chain-library-card mt-2" data-saved-chain>
+        <div class="pg-chain-library-card-head">
         <a href="{% url 'catene_scambio' %}?load=true&amp;ciclo_id={{ salvata.catena_data.id_ciclo }}#ciclo-{{ salvata.catena_data.id_ciclo }}">Catena con {{ salvata.catena_data.utenti|length }} partecipanti · salvata il {{ salvata.data_aggiunta|date:'d/m/Y' }}</a>
         <button type="button" class="btn btn-outline-secondary js-save-chain" data-cycle-id="{{ salvata.catena_data.id_ciclo }}" data-hash="{{ salvata.catena_hash }}" aria-label="Rimuovi dai salvati" aria-pressed="true"><i class="fas fa-bookmark text-primary"></i></button>
+        </div>
+        {% include 'scambi/partials/saved_chain_details.html' with saved=salvata %}
     </div>
     {% empty %}<p class="mb-0">Nessuna catena salvata. Usa il segnalibro nella ricerca catene.</p>{% endfor %}
 </section>
