@@ -4,7 +4,6 @@ from django.contrib import admin
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
-from django.utils.html import escape
 from .models import (
     Categoria, Annuncio, UserProfile, Notifica, Preferiti,
     PropostaScambio, CicloScambio, Provincia,
@@ -40,7 +39,7 @@ class ModerationEmailJobAdmin(admin.ModelAdmin):
     ]
     actions = ['retry_selected_jobs']
 
-    @admin.action(description='Riprova le email selezionate')
+    @admin.action(description='Riprova le email selezionate', permissions=['change'])
     def retry_selected_jobs(self, request, queryset):
         updated = queryset.filter(
             status__in=[
@@ -123,7 +122,7 @@ class AnnuncioAdmin(admin.ModelAdmin):
             obj.disattivato_at = None
         super().save_model(request, obj, form, change)
 
-    @admin.action(description='⏳ Forza stato "In moderazione"')
+    @admin.action(description='⏳ Forza stato "In moderazione"', permissions=['change'])
     def force_pending(self, request, queryset):
         """Forza lo stato pending senza triggerare auto-approvazione"""
         updated = 0
@@ -131,7 +130,8 @@ class AnnuncioAdmin(admin.ModelAdmin):
             if annuncio.moderation_status != 'pending':
                 annuncio.moderation_status = 'pending'
                 # Usa update_fields per evitare la logica di trigger_moderation()
-                annuncio.save(update_fields=['moderation_status'])
+                annuncio.save(update_fields=['moderation_status', 'last_modified'])
+                self.log_change(request, annuncio, 'Annuncio rimesso in moderazione.')
                 updated += 1
 
         self.message_user(
@@ -140,7 +140,7 @@ class AnnuncioAdmin(admin.ModelAdmin):
             level='warning'
         )
 
-    @admin.action(description='✅ Approva annunci selezionati')
+    @admin.action(description='✅ Approva annunci selezionati', permissions=['change'])
     def approve_annunci(self, request, queryset):
         """Approva manualmente gli annunci selezionati (anche se già approvati, per ri-validare immagini)"""
         updated = 0
@@ -151,6 +151,7 @@ class AnnuncioAdmin(admin.ModelAdmin):
             )
             if decision.changed:
                 updated += 1
+                self.log_change(request, decision.annuncio, 'Annuncio approvato.')
 
         self.message_user(
             request,
@@ -158,7 +159,7 @@ class AnnuncioAdmin(admin.ModelAdmin):
             level='success'
         )
 
-    @admin.action(description='❌ Rifiuta annunci selezionati')
+    @admin.action(description='❌ Rifiuta annunci selezionati', permissions=['change'])
     def reject_annunci(self, request, queryset):
         """Rifiuta gli annunci applicando una sola volta strike e notifica."""
         updated = 0
@@ -166,6 +167,7 @@ class AnnuncioAdmin(admin.ModelAdmin):
             decision = reject_announcement(annuncio.id)
             if decision.changed:
                 updated += 1
+                self.log_change(request, decision.annuncio, 'Annuncio rifiutato.')
 
         self.message_user(
             request,
@@ -173,151 +175,24 @@ class AnnuncioAdmin(admin.ModelAdmin):
             level='warning'
         )
 
-    @admin.action(description='📧 Reinvia email di moderazione')
+    @admin.action(description='📧 Reinvia email di moderazione', permissions=['change'])
     def resend_moderation_email(self, request, queryset):
-        """Reinvia le email di moderazione per gli annunci selezionati"""
-        from django.core.mail import EmailMultiAlternatives
         from django.conf import settings
-        import os
 
-        # SECURITY: Skip email se ADMIN_MODERATION_EMAIL non configurato (dev/CI)
         if not settings.ADMIN_MODERATION_EMAIL:
-            self.message_user(
-                request,
-                '⚠️ Email moderazione saltata: ADMIN_MODERATION_EMAIL non configurato (dev/CI mode)',
-                level='warning'
-            )
+            self.message_user(request, 'Indirizzo di moderazione non configurato.', level='warning')
             return
 
         sent = 0
-        for annuncio in queryset.filter(immagine__isnull=False).exclude(immagine=''):
-            try:
-                # Crea token firmato per link sicuri con scadenza 24h
-                from django.core.signing import TimestampSigner
-                approve_signer = TimestampSigner(salt='moderation-approve')
-                reject_signer = TimestampSigner(salt='moderation-reject')
-                approve_token = approve_signer.sign(f'approve_{annuncio.id}')
-                reject_token = reject_signer.sign(f'reject_{annuncio.id}')
-
-                # URL base
-                base_url = os.environ.get('RENDER_EXTERNAL_URL', 'http://localhost:8000')
-
-                # Link per approve/reject
-                approve_url = f"{base_url}/moderazione/approve/{approve_token}/"
-                reject_url = f"{base_url}/moderazione/reject/{reject_token}/"
-
-                # Componi email
-                subject = f'🔍 Moderazione richiesta - Annuncio #{annuncio.id}'
-
-                html_title = escape(annuncio.titolo)
-                html_username = escape(annuncio.utente.username)
-                html_category = escape(annuncio.categoria.nome)
-                html_type = escape(annuncio.get_tipo_display())
-                html_description = escape(annuncio.descrizione).replace('\n', '<br>')
-                html_image_url = escape(annuncio.get_image_url())
-                html_approve_url = escape(approve_url)
-                html_reject_url = escape(reject_url)
-
-                html_content = f"""
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
-        <h1 style="margin: 0; font-size: 24px;">🔍 Moderazione Richiesta</h1>
-        <p style="margin: 10px 0 0 0; opacity: 0.9;">Annuncio #{annuncio.id}</p>
-    </div>
-
-    <div style="background: #f9f9f9; padding: 30px; border: 1px solid #e0e0e0; border-top: none;">
-        <h2 style="color: #667eea; margin-top: 0;">{html_title}</h2>
-
-        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-            <p style="margin: 5px 0;"><strong>👤 Utente:</strong> {html_username}</p>
-            <p style="margin: 5px 0;"><strong>📁 Categoria:</strong> {html_category}</p>
-            <p style="margin: 5px 0;"><strong>🏷️ Tipo:</strong> {html_type}</p>
-            <p style="margin: 5px 0;"><strong>📅 Data:</strong> {annuncio.data_creazione.strftime('%d/%m/%Y %H:%M')}</p>
-        </div>
-
-        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-            <h3 style="margin-top: 0; color: #667eea;">📝 Descrizione</h3>
-            <p style="margin: 0;">{html_description}</p>
-        </div>
-
-        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 30px; text-align: center;">
-            <h3 style="margin-top: 0; color: #667eea;">🖼️ Immagine</h3>
-            <img src="{html_image_url}" alt="{html_title}"
-                 style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-        </div>
-
-        <div style="text-align: center; margin-top: 30px;">
-            <a href="{html_approve_url}"
-               style="display: inline-block; background: #10b981; color: white; padding: 15px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 0 10px 10px 0; box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);">
-                ✅ Controlla e approva
-            </a>
-            <a href="{html_reject_url}"
-               style="display: inline-block; background: #ef4444; color: white; padding: 15px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 0 0 10px 0; box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);">
-                ❌ Controlla e rifiuta
-            </a>
-        </div>
-
-        <p style="text-align: center; color: #666; font-size: 12px; margin-top: 30px;">
-            Questa email è stata inviata automaticamente dal sistema di moderazione Polygonum
-        </p>
-    </div>
-</body>
-</html>
-                """
-
-                text_content = f"""
-Nuovo annuncio da moderare
-
-Annuncio: {annuncio.titolo}
-Utente: {annuncio.utente.username}
-Categoria: {annuncio.categoria.nome}
-Tipo: {annuncio.get_tipo_display()}
-
-Descrizione:
-{annuncio.descrizione}
-
-Immagine: {annuncio.get_image_url()}
-
----
-Per aprire la conferma di approvazione: {approve_url}
-Per aprire la conferma di rifiuto: {reject_url}
-                """
-
-                # Invia email
-                email = EmailMultiAlternatives(
-                    subject=subject,
-                    body=text_content,
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    to=[settings.ADMIN_MODERATION_EMAIL]
-                )
-                email.attach_alternative(html_content, "text/html")
-                email.send(fail_silently=False)
+        pending = queryset.filter(
+            moderation_status='pending', immagine__isnull=False,
+        ).exclude(immagine='')
+        for annuncio in pending:
+            if Annuncio._perform_moderation_sync(
+                annuncio.pk, str(annuncio.immagine), delay_seconds=0, validate_image=True,
+            ):
                 sent += 1
-
-            except Exception as exc:
-                logger.error(
-                    "Unable to resend moderation email annuncio_id=%s error_type=%s",
-                    annuncio.id,
-                    type(exc).__name__,
-                )
-                self.message_user(
-                    request,
-                    f'Errore tecnico durante l\'invio per l\'annuncio #{annuncio.id}.',
-                    level='error'
-                )
-
-        if sent > 0:
-            self.message_user(
-                request,
-                f'{sent} email di moderazione inviate con successo.',
-                level='success'
-            )
+        self.message_user(request, f'{sent} email di moderazione inviate.')
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):

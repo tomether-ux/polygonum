@@ -34,5 +34,8 @@ graceful_timeout = 30
 keepalive = 5
 
 accesslog = '-'
+logger_class = 'scambio_sito.access_logs.PrivatePathLogger'
+# Keep the route and timing, but don't log query strings or Referer.
+access_log_format = '%(h)s %(t)s "%(m)s %(U)s" %(s)s %(b)s %(D)s'
 errorlog = '-'
 capture_output = True

@@ -16,6 +16,9 @@
                         </div>
                         <h2 class="text-danger mb-3">Errore</h2>
                         <p class="lead">{{ error }}</p>
+                        {% if review_url %}
+                        <a href="{{ review_url }}" class="btn btn-primary mt-3">Riapri la revisione</a>
+                        {% endif %}
                         <a href="{% url 'home' %}" class="btn btn-primary mt-3">
                             <i class="fas fa-home me-2"></i>Torna alla Home
                         </a>
@@ -67,6 +70,7 @@
 
                         <form method="post" class="d-flex flex-column flex-sm-row gap-2 justify-content-center mt-4">
                             {% csrf_token %}
+                            <input type="hidden" name="confirmation" value="{{ confirmation }}">
                             <button type="submit" class="btn {% if confirmation_action == 'approve' %}btn-success{% else %}btn-danger{% endif %} btn-lg">
                                 {% if confirmation_action == 'approve' %}
                                 <i class="fas fa-check me-2"></i>Conferma approvazione

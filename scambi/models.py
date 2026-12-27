@@ -534,8 +534,7 @@ class Annuncio(models.Model):
         from django.db import close_old_connections
         from django.core.mail import EmailMultiAlternatives
         from django.conf import settings
-        from django.urls import reverse
-        from django.core.signing import TimestampSigner
+        from .moderation_review import moderation_review_urls
         import time
 
         try:
@@ -566,19 +565,7 @@ class Annuncio(models.Model):
                 )
                 return False
 
-            # Crea token firmato per link sicuri con scadenza 24h
-            approve_signer = TimestampSigner(salt='moderation-approve')
-            reject_signer = TimestampSigner(salt='moderation-reject')
-            approve_token = approve_signer.sign(f'approve_{annuncio_id}')
-            reject_token = reject_signer.sign(f'reject_{annuncio_id}')
-
-            # Usa un'origine canonica: un cron job non dispone di un proprio
-            # URL web e non deve costruire link da variabili della richiesta.
-            base_url = settings.SITE_URL.rstrip('/')
-
-            # Link per approve/reject
-            approve_url = f"{base_url}/moderazione/approve/{approve_token}/"
-            reject_url = f"{base_url}/moderazione/reject/{reject_token}/"
+            approve_url, reject_url = moderation_review_urls(annuncio_id)
 
             # Componi email
             subject = f'🔍 Moderazione richiesta - Annuncio #{annuncio.id}'
@@ -610,6 +597,7 @@ Descrizione:
 Immagine: {image_url}
 
 ---
+Accedi al pannello Django con i permessi di moderazione prima di confermare.
 Per aprire la conferma di approvazione: {approve_url}
 Per aprire la conferma di rifiuto: {reject_url}
             """

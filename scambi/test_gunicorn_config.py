@@ -4,6 +4,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from django.test import SimpleTestCase
+from gunicorn.glogging import Logger
+
+from scambio_sito.access_logs import PrivatePathLogger
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -48,3 +51,13 @@ class GunicornConfigTests(SimpleTestCase):
             'gunicorn --config gunicorn.conf.py scambio_sito.wsgi:application',
             render_config,
         )
+
+    def test_access_logs_omit_sensitive_path_segments_queries_and_referrers(self):
+        config = self.load_config({})
+        formatter = config['access_log_format']
+        for field in ('%(r)s', '%(q)s', '%(f)s'):
+            self.assertNotIn(field, formatter)
+        logger = object.__new__(PrivatePathLogger)
+        with patch.object(Logger, 'atoms', return_value={'U': '/moderazione/approve/example/'}):
+            atoms = logger.atoms(None, None, {'PATH_INFO': '/moderazione/approve/example/'}, None)
+        self.assertEqual(atoms['U'], '/moderazione/approve/[redacted]')

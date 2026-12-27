@@ -1,6 +1,7 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import views
+from .moderation_review import review_announcement, retired_review_link
 from .views import register, CustomLoginView, RateLimitedPasswordResetView, verify_email, profilo_utente, modifica_profilo, custom_logout
 
 urlpatterns = [
@@ -102,8 +103,10 @@ urlpatterns = [
     path('webhook/cloudinary-moderation/', views.cloudinary_moderation_webhook, name='cloudinary_moderation_webhook'),
 
     # Moderazione manuale via email
-    path('moderazione/approve/<str:token>/', views.moderazione_approve, name='moderazione_approve'),
-    path('moderazione/reject/<str:token>/', views.moderazione_reject, name='moderazione_reject'),
+    path('moderazione/approve/<int:annuncio_id>/', review_announcement, {'action': 'approve'}, name='moderazione_approve'),
+    path('moderazione/reject/<int:annuncio_id>/', review_announcement, {'action': 'reject'}, name='moderazione_reject'),
+    path('moderazione/approve/<str:obsolete>/', retired_review_link),
+    path('moderazione/reject/<str:obsolete>/', retired_review_link),
 
     # Debug views RIMOSSE per sicurezza (esponevano dati utenti pubblicamente)
     # path('debug/basso/', views.debug_basso, name='debug_basso'),
