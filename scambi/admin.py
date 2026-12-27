@@ -1,5 +1,6 @@
 import logging
 
+from django import forms
 from django.contrib import admin
 from django.db import transaction
 from django.db.models import Q
@@ -10,6 +11,7 @@ from .models import (
     ConfermaCompletamento, ValutazioneScambio, ModerationEmailJob
 )
 from .moderation import approve_announcement, reject_announcement
+from .upload_validation import AnnouncementPhotoValidationMixin
 
 logger = logging.getLogger(__name__)
 
@@ -86,8 +88,15 @@ class ScadenzaAnnuncioFilter(admin.SimpleListFilter):
         return queryset
 
 
+class AnnuncioAdminForm(AnnouncementPhotoValidationMixin, forms.ModelForm):
+    class Meta:
+        model = Annuncio
+        fields = '__all__'
+
+
 @admin.register(Annuncio)
 class AnnuncioAdmin(admin.ModelAdmin):
+    form = AnnuncioAdminForm
     list_display = ['titolo', 'utente', 'tipo', 'categoria', 'moderation_status', 'attivo', 'is_scaduto', 'pubblicato_at']
     list_filter = [ScadenzaAnnuncioFilter, 'tipo', 'categoria', 'attivo', 'moderation_status']
     search_fields = ['titolo', 'descrizione']

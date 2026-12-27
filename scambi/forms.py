@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 from django import forms
 from django.db import transaction
 from .models import Annuncio, Categoria, UserProfile, Provincia
+from .upload_validation import AnnouncementPhotoValidationMixin, PHOTO_ACCEPT
 
 class CustomUserCreationForm(UserCreationForm):
     citta = forms.CharField(
@@ -98,7 +99,7 @@ class CustomUserCreationForm(UserCreationForm):
             )
             raise
 
-class AnnuncioForm(forms.ModelForm):
+class AnnuncioForm(AnnouncementPhotoValidationMixin, forms.ModelForm):
     MAX_TITOLO_CARATTERI = 60
     MAX_TITOLO_PAROLE = 8
 
@@ -128,7 +129,7 @@ class AnnuncioForm(forms.ModelForm):
             'cerca_per_categoria': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'immagine': forms.FileInput(attrs={
                 'class': 'form-control',
-                'accept': 'image/*',
+                'accept': PHOTO_ACCEPT,
                 'onchange': 'previewImage(this);'
             }),
             'fascia_prezzo': forms.Select(attrs={'class': 'form-control fascia-prezzo-select'}),
@@ -234,14 +235,14 @@ class AnnuncioForm(forms.ModelForm):
         return instance
 
 
-class FotoRipubblicazioneForm(forms.ModelForm):
+class FotoRipubblicazioneForm(AnnouncementPhotoValidationMixin, forms.ModelForm):
     class Meta:
         model = Annuncio
         fields = ['immagine']
-        widgets = {'immagine': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'})}
+        widgets = {'immagine': forms.FileInput(attrs={'class': 'form-control', 'accept': PHOTO_ACCEPT})}
 
     def clean_immagine(self):
-        image = self.cleaned_data.get('immagine')
+        image = super().clean_immagine()
         if not image:
             raise forms.ValidationError('Carica una foto per ripubblicare il tuo annuncio Offro.')
         return image

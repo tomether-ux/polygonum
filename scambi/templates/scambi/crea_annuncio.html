@@ -330,8 +330,8 @@ function handleDrop(event) {
     const file = files[0];
 
     // Valida tipo file
-    if (!file.type.startsWith('image/')) {
-        alert('Per favore carica solo immagini (JPG, PNG, WEBP).');
+    if (file.type && !file.type.startsWith('image/') && !/\.hei[cf]$/i.test(file.name)) {
+        alert('Per favore carica una foto (ad esempio JPEG, PNG, WebP o HEIC).');
         return;
     }
 

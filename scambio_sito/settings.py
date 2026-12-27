@@ -63,6 +63,7 @@ AUTHENTICATION_BACKENDS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'scambio_sito.upload_limits.MultipartSizeLimitMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -205,9 +206,10 @@ else:
     MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
     logger.info(f"Using local filesystem for media storage: {MEDIA_ROOT}")
 
-# Dimensioni massime per upload
-FILE_UPLOAD_MAX_MEMORY_SIZE = 5242880  # 5MB
-DATA_UPLOAD_MAX_MEMORY_SIZE = 5242880  # 5MB
+# Threshold for using a temporary file instead of RAM, not an acceptance limit.
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # Non-file form data.
+DATA_UPLOAD_MAX_NUMBER_FILES = 1  # An announcement has at most one photo.
 
 # Email settings
 EMAIL_HOST = 'smtp.sendgrid.net'

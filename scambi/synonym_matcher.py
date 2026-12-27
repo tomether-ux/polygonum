@@ -70,8 +70,9 @@ def initialize_wordnet():
         except LookupError:
             # Scarica i dati necessari
             logger.debug(f"[{datetime.now()}] 📥 Download WordNet e Open Multilingual WordNet...")
-            nltk.download('wordnet', quiet=True)
-            nltk.download('omw-1.4', quiet=True)
+            nltk.download('wordnet', quiet=True, raise_on_error=True)
+            # NLTK 3.10 uses Open Multilingual WordNet 2.0 for Italian.
+            nltk.download('omw-2.0', quiet=True, raise_on_error=True)
 
             # Verifica che il download sia andato a buon fine
             test = wn.synsets('libro', lang='ita')
